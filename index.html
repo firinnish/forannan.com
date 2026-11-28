@@ -3,109 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forannán Glórach</title>
+<title>Forannán's Website</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Unicase:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<!-- Uncial Antiqua stands in for Kells SD on the section titles. -->
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --blue:      #1b485e;
-    --sky-blue:  #609cb9;
-    --parchment: #eee4d3;
-    --rule:      #d3c5ac;
-    --ink:       #0f172a;
-    --ink-lt:    #334155;
+    --ink:    #111;
+    --ink-lt: #4a4238;
+    --link:   #1b3f8f;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--parchment);
+    min-height: 100vh;
     color: var(--ink);
-    font-family: 'EB Garamond', Georgia, serif;
-    font-size: 1.25rem;
-    line-height: 1.5;
+    font-family: 'Open Sans', Arial, sans-serif;
+    /* Colour shows while the parchment image loads. */
+    background: #d9c6a2 url("parchment.jpg") center / cover fixed;
   }
-  main {
-    max-width: 34rem;
+
+  /* Everything inside .page scales with its width (cqw units),
+     so the text keeps its place inside the knotwork frame. */
+  .page {
+    container-type: inline-size;
+    position: relative;
+    width: min(100%, 1100px);
     margin: 0 auto;
-    padding: 4.5rem 1.5rem 4rem;
+    padding: 1.5rem 1.25rem 3rem;
   }
-  h1 {
-    margin: 0 0 1rem;
-    font-family: 'Cormorant Unicase', 'EB Garamond', Georgia, serif;
-    font-weight: 600;
-    font-size: 2.6rem;
+
+  header { position: relative; }
+  .title {
+    margin: 1.5cqw 0 1.2cqw 0.5cqw;
+    font-family: 'Uncial Antiqua', 'Kells SD', serif;
+    font-weight: 400;
+    font-size: 6.2cqw;
     line-height: 1.1;
-    letter-spacing: 0.02em;
-    color: var(--blue);
+    letter-spacing: 0.03em;
+    text-transform: lowercase;
   }
-  .intro {
-    margin: 0 0 2.25rem;
-    color: var(--ink-lt);
+  .arms {
+    position: absolute;
+    z-index: 1;
+    top: -1cqw;
+    right: 0;
+    width: 13.5%;
+    height: auto;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
   }
-  .links {
-    list-style: none;
+
+  .frame {
+    position: relative;
+    width: 83%;
+    aspect-ratio: 3088 / 1862;
+    background: url("forannan_website_knotborder.png") top left / 100% auto no-repeat;
+    /* Clears the inner edge of the L-shaped border (~11% of its width). */
+    padding: 12cqw 0 3cqw 12cqw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4cqw;
+    align-content: start;
+  }
+  .col { display: flex; flex-direction: column; gap: 1.2cqw; }
+
+  h2 {
     margin: 0;
+    font-family: 'Uncial Antiqua', 'Kells SD', serif;
+    font-weight: 400;
+    font-size: 5.6cqw;
+    line-height: 1;
+    text-transform: lowercase;
+  }
+  ul {
+    list-style: none;
+    margin: 0.6cqw 0 0 0.4cqw;
     padding: 0;
-    border-top: 1px solid var(--rule);
-  }
-  .links li { border-bottom: 1px solid var(--rule); }
-  .links a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 0.25rem;
-    color: var(--blue);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .links a::after {
-    content: "\2192";
-    font-weight: 400;
-    color: var(--sky-blue);
-    transition: transform 0.15s ease;
-  }
-  .links a:hover,
-  .links a:focus-visible { background: rgba(27, 72, 94, 0.07); }
-  .links a:hover::after,
-  .links a:focus-visible::after { transform: translateX(0.25rem); }
-  .links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  /* Optional one-line description under a link's name:
-     <a href="..."><span>Name<small>Description</small></span></a> */
-  .links small {
-    display: block;
-    font-size: 1rem;
-    font-weight: 400;
+    font-size: max(13px, 1.35cqw);
+    line-height: 1.6;
     color: var(--ink-lt);
   }
-  @media (max-width: 30rem) {
-    main { padding-top: 3rem; }
-    h1 { font-size: 2.1rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .links a::after { transition: none; }
+  li::before { content: "- "; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+  /* Phones: the frame gets too small to hold readable text,
+     so drop it and stack the sections in one column. */
+  @media (max-width: 640px) {
+    .title { font-size: 7.5cqw; margin-top: 4cqw; }
+    .arms { width: 17%; top: 2cqw; }
+    .frame {
+      width: auto;
+      aspect-ratio: auto;
+      background: none;
+      padding: 10cqw 1cqw 0;
+      grid-template-columns: 1fr;
+      row-gap: 5cqw;
+    }
+    .col { gap: 5cqw; }
+    h2 { font-size: 11cqw; }
+    ul { font-size: 15px; margin-top: 1cqw; }
   }
 </style>
 </head>
 <body>
-<main>
-  <h1>Forannán Glórach</h1>
+<div class="page">
+  <header>
+    <h1 class="title">Forannán’s Website</h1>
+    <img class="arms" src="forannan_arms.png" alt="Forannán's arms" width="800" height="800">
+  </header>
 
-  <!-- DRAFT TEXT: copied from the EventScout FAQ as a stand-in. Forannán to rewrite. -->
-  <p class="intro">Forannán is a bard, a herald and a squire. He has a problematic addiction to acquiring new hobbies.</p>
+  <main class="frame">
+    <div class="col">
+      <section>
+        <h2>Maps</h2>
+        <ul>
+          <li><a href="https://pre1600.events/">EventScout</a>, an auto-updating map of SCA events</li>
+          <li>sporcle quizzes</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Heraldry</h2>
+        <ul>
+          <!-- Becomes https://shieldpainter.forannan.com/ once that address is live. -->
+          <li><a href="https://firinnish.github.io/sca_heraldry_suggester/">shieldpainter</a></li>
+          <!-- Becomes https://formfiller.forannan.com/ once that address is live. -->
+          <li><a href="https://firinnish.github.io/magicnameformfiller/">formfiller</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Bardic</h2>
+        <ul>
+          <li><a href="https://www.youtube.com/@Forann%C3%A1nGl%C3%B3rach/">youtube</a></li>
+          <li>bardic torch</li>
+        </ul>
+      </section>
+    </div>
 
-  <!-- Link names below are stand-ins taken from each site's own title. Forannán to rewrite. -->
-  <ul class="links">
-    <li><a href="https://forannanglorach.wordpress.com/">Blog</a></li>
-    <li><a href="https://www.youtube.com/@Forann%C3%A1nGl%C3%B3rach/">YouTube</a></li>
-    <!-- Becomes https://shieldpainter.forannan.com/ once that address is live. -->
-    <li><a href="https://firinnish.github.io/sca_heraldry_suggester/">Forannán's Shieldpainter</a></li>
-    <li><a href="https://pre1600.events/">EventScout</a></li>
-    <!-- Becomes https://formfiller.forannan.com/ once that address is live. -->
-    <li><a href="https://firinnish.github.io/magicnameformfiller/">UNOFFICIAL Atlantian Name Form Filler</a></li>
-  </ul>
-</main>
+    <div class="col">
+      <section>
+        <h2>Links</h2>
+        <ul>
+          <li>about me</li>
+          <li><a href="https://forannanglorach.wordpress.com/">wordpress</a></li>
+          <li>OP</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Other</h2>
+        <ul>
+          <li>some other stuff</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
 </body>
 </html>
