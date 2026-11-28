@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forannán Glórach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Unicase:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:      #1b485e;
+    --sky-blue:  #609cb9;
+    --parchment: #eee4d3;
+    --rule:      #d3c5ac;
+    --ink:       #0f172a;
+    --ink-lt:    #334155;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 4rem;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-family: 'Cormorant Unicase', 'EB Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: var(--blue);
+  }
+  .intro {
+    margin: 0 0 2.25rem;
+    color: var(--ink-lt);
+  }
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .links li { border-bottom: 1px solid var(--rule); }
+  .links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0.25rem;
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .links a::after {
+    content: "\2192";
+    font-weight: 400;
+    color: var(--sky-blue);
+    transition: transform 0.15s ease;
+  }
+  .links a:hover,
+  .links a:focus-visible { background: rgba(27, 72, 94, 0.07); }
+  .links a:hover::after,
+  .links a:focus-visible::after { transform: translateX(0.25rem); }
+  .links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  /* Optional one-line description under a link's name:
+     <a href="..."><span>Name<small>Description</small></span></a> */
+  .links small {
+    display: block;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--ink-lt);
+  }
+  @media (max-width: 30rem) {
+    main { padding-top: 3rem; }
+    h1 { font-size: 2.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .links a::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Forannán Glórach</h1>
+
+  <!-- DRAFT TEXT: copied from the EventScout FAQ as a stand-in. Forannán to rewrite. -->
+  <p class="intro">Forannán is a bard, a herald and a squire. He has a problematic addiction to acquiring new hobbies.</p>
+
+  <!-- Link names below are stand-ins taken from each site's own title. Forannán to rewrite. -->
+  <ul class="links">
+    <li><a href="https://forannanglorach.wordpress.com/">Blog</a></li>
+    <li><a href="https://www.youtube.com/@Forann%C3%A1nGl%C3%B3rach/">YouTube</a></li>
+    <!-- Becomes https://shieldpainter.forannan.com/ once that address is live. -->
+    <li><a href="https://firinnish.github.io/sca_heraldry_suggester/">Forannán's Shieldpainter</a></li>
+    <li><a href="https://pre1600.events/">EventScout</a></li>
+    <!-- Becomes https://formfiller.forannan.com/ once that address is live. -->
+    <li><a href="https://firinnish.github.io/magicnameformfiller/">UNOFFICIAL Atlantian Name Form Filler</a></li>
+  </ul>
+</main>
+</body>
+</html>
