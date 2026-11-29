@@ -130,11 +130,25 @@ async function showDesign() {
     section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.badDesign)}</p>`; return;
   }
   section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.loading)}</p>`;
-  let loadLibrary, shieldSVG, blazon, KINGDOMS, makeForm, FORM_PICTURE, shieldPNG;
+  let loadLibrary, loadPicture, shieldSVG, blazon, KINGDOMS, makeForm, FORM_PICTURE, shieldPNG;
   try {
-    [{ loadLibrary }, { shieldSVG }, { blazon }, { KINGDOMS, makeForm, FORM_PICTURE }, { shieldPNG }] =
+    [{ loadLibrary, loadPicture }, { shieldSVG }, { blazon }, { KINGDOMS, makeForm, FORM_PICTURE }, { shieldPNG }] =
       await Promise.all(['art.js', 'draw.js', 'shield.js', 'forms.js', 'export.js'].map(core));
-    await loadLibrary();      // (the charge pictures, so they draw as themselves and not as blobs)
+    await loadLibrary();
+    // The charge pictures this design uses. Shieldpainter loads only its own
+    // few pictures at the start, and each of the 2,000 from Traceable Heraldic
+    // Art when it is wanted; a picture not loaded is drawn as a blob. Each
+    // charge names its picture as `art` (also charges lying on other charges).
+    const pictures = new Set();
+    const collect = x => {
+      if (Array.isArray(x)) x.forEach(collect);
+      else if (x && typeof x === 'object') {
+        if (typeof x.art === 'string' && x.art) pictures.add(x.art);
+        Object.values(x).forEach(collect);
+      }
+    };
+    collect(design.groups);
+    await Promise.all([...pictures].map(file => loadPicture(file).catch(() => null)));
   } catch (err) {
     console.error(err);
     section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.noShieldpainter)}</p>`;
