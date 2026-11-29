@@ -87,11 +87,10 @@ const TEXT = {
   loading: 'Loading your design…',                                                 // DRAFT
   kingdom: 'Your kingdom:',                                                        // DRAFT
   chooseKingdom: '(choose your kingdom)',                                          // DRAFT
-  generateForm: 'Generate form',
+  downloadForms: 'Download forms',
   instructions: 'Instructions for submissions',
   making: 'Making the form…',                                                      // DRAFT
   failed: 'Sorry, the form could not be made.',                                    // DRAFT
-  changeDesign: 'Change this design in Shieldpainter',                             // DRAFT
   noShieldpainter: 'Shieldpainter could not be reached, so your design cannot be shown. Please try again later.', // DRAFT
   nameFormSoon: 'Filling in the name form on this page is still being built. Until then, the Name Form Filler does it on its own: https://formfiller.forannan.com/', // DRAFT
 };
@@ -168,10 +167,9 @@ async function showDesign() {
         <label for="kingdom">${esc(TEXT.kingdom)}</label><br>
         <select id="kingdom"><option value="">${esc(TEXT.chooseKingdom)}</option>${KINGDOMS.map(k =>
           `<option value="${k.id}"${k.id === saved ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}</select>
-        <button id="makeForm" type="button">${esc(TEXT.generateForm)}</button>
-        <p id="instructions"></p>
+        <p><button id="makeForm" type="button">${esc(TEXT.downloadForms)}</button></p>
         <p class="note" id="formNote" role="status" hidden></p>
-        <p><a href="${esc(SHIELDPAINTER)}apps/search/">${esc(TEXT.changeDesign)}</a></p>
+        <p id="instructions"></p>
       </div>
     </div>
     <p class="note">${esc(TEXT.nameFormSoon)}</p>`;
@@ -195,10 +193,11 @@ async function showDesign() {
       const [colour, outline] = await Promise.all([
         shieldPNG(design.field, design.groups, FORM_PICTURE),
         shieldPNG(design.field, design.groups, { ...FORM_PICTURE, outlines: true })]);
-      const bytes = await makeForm(k, { colour, outline, blazon: words });
+      const device = await makeForm(k, { colour, outline, blazon: words });
+      const bytes = await withNameForm(k, device);
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      link.download = `${k.id}-device-form.pdf`;
+      link.download = `${k.id}-submission-forms.pdf`;
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       note.hidden = true;
@@ -207,6 +206,39 @@ async function showDesign() {
       note.textContent = TEXT.failed;
     }
   });
+}
+
+// The kingdom's name form (blank, for now: see ROADMAP.md), put in front of
+// the filled-in device form, as one PDF. The kingdoms' name forms are kept
+// beside their device forms on Shieldpainter (kingdom_forms/).
+// Both forms use the same field names ("Society Name", "Action Type"...), so
+// the name form's fields are renamed " (name form)": otherwise a PDF reader
+// would treat the two forms' fields as one, and typing in one would fill in
+// (or untick) the other.
+async function withNameForm(kingdom, deviceBytes) {
+  const L = window.PDFLib;     // (loaded by Shieldpainter's forms.js when it made the device form)
+  const answer = await fetch(`${SHIELDPAINTER}kingdom_forms/${kingdom.id}_name_form.pdf`);
+  if (!answer.ok) throw new Error(`no name form for ${kingdom.name}`);
+  const nameDoc = await L.PDFDocument.load(await answer.arrayBuffer());
+  for (const field of nameDoc.getForm().getFields()) {
+    field.acroField.dict.set(L.PDFName.of('T'), L.PDFHexString.fromText(field.getName() + ' (name form)'));
+  }
+  const doc = await L.PDFDocument.load(deviceBytes);
+  const pages = await doc.copyPages(nameDoc, nameDoc.getPageIndices());
+  pages.forEach((page, i) => doc.insertPage(i, page));
+  // The copied pages' fields must be listed in the form, or readers ignore them.
+  const fields = doc.getForm().acroForm.dict.lookup(L.PDFName.of('Fields'));
+  const seen = new Set();
+  for (const page of pages) {
+    const annots = page.node.Annots();
+    if (!annots || !fields) continue;
+    for (let i = 0; i < annots.size(); i++) {
+      let ref = annots.get(i), dict = doc.context.lookup(ref);
+      while (dict && dict.get(L.PDFName.of('Parent'))) { ref = dict.get(L.PDFName.of('Parent')); dict = doc.context.lookup(ref); }
+      if (dict && dict.get(L.PDFName.of('T')) && !seen.has(ref.toString())) { seen.add(ref.toString()); fields.push(ref); }
+    }
+  }
+  return doc.save({ updateFieldAppearances: false });
 }
 
 showDesign();

@@ -34,8 +34,13 @@ stay standalone tools as well.
 
 - The page, with the maintainer's text.
 - The design arriving from Shieldpainter: drawn, with its blazon.
-- Choosing a kingdom (remembered), "Generate form" for its device form, and
-  its "Instructions for submissions" link.
+- Choosing a kingdom (remembered), "Download forms" and its "Instructions for
+  submissions" link. Download forms gives one PDF: the kingdom's name form,
+  blank for now, then the device form filled in (coloured, then outline). The
+  name form's fields are renamed " (name form)" so that a PDF reader does not
+  treat them as the device form's fields of the same name.
+- No way back to Shieldpainter with the design (it cannot be sent back, and
+  Shieldpainter does not keep it), so the page offers none.
 
 ## Next
 
