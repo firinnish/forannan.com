@@ -59,6 +59,9 @@
     <p>Once you enter all your details here, both the name form and the device form will be automatically filled out.</p>
   </section>
 
+  <!-- The name, as documented in the Name Form Tool (name/). -->
+  <section id="nameSection" aria-live="polite"></section>
+
   <!-- The design brought back from Shieldpainter, and its device form. -->
   <section id="designSection" aria-live="polite"></section>
 </main>
@@ -76,7 +79,12 @@
 //    and fill in the kingdom's device form. So there is one copy of all that,
 //    and Shieldpainter's fixes and new kingdoms reach this page by themselves.
 //    (For testing against a local Shieldpainter: ?shieldpainter=http://localhost:8768/)
+//  * The name is documented in the Name Form Tool (name/, on this same site),
+//    which keeps its answers in this browser as they are typed. This page reads
+//    them from there, and "Download forms" fills them in on the kingdom's name
+//    form (namefill.js).
 // ---------------------------------------------------------------------------
+import { nameFormDoc } from './namefill.js';
 
 // ALL THE WORDS this page adds live here (the maintainer writes them):
 // lines marked DRAFT are placeholders to rewrite.
@@ -92,8 +100,13 @@ const TEXT = {
   making: 'Making the form…',                                                      // DRAFT
   failed: 'Sorry, the form could not be made.',                                    // DRAFT
   noShieldpainter: 'Shieldpainter could not be reached, so your design cannot be shown. Please try again later.', // DRAFT
-  nameFormSoon: 'Filling in the name form on this page is still being built. Until then, the Name Form Filler does it on its own: https://formfiller.forannan.com/', // DRAFT
+  nameHeading: 'Your name',
+  noName: 'Name paperwork missing',
+  documentName: 'Fill out name-specific paperwork',
+  changeName: 'Change name paperwork',
 };
+const NAME_FORM_TOOL = 'name/';
+const NAME_STORE = 'submissionsName';   // kept by the Name Form Tool (name/index.html)
 
 const params = new URLSearchParams(location.search);
 const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/').replace(/\/?$/, '/');
@@ -171,8 +184,7 @@ async function showDesign() {
         <p class="note" id="formNote" role="status" hidden></p>
         <p id="instructions"></p>
       </div>
-    </div>
-    <p class="note">${esc(TEXT.nameFormSoon)}</p>`;
+    </div>`;
 
   const pick = () => KINGDOMS.find(k => k.id === $('kingdom').value) || null;
   const update = () => {
@@ -194,7 +206,7 @@ async function showDesign() {
         shieldPNG(design.field, design.groups, FORM_PICTURE),
         shieldPNG(design.field, design.groups, { ...FORM_PICTURE, outlines: true })]);
       const device = await makeForm(k, { colour, outline, blazon: words });
-      const bytes = await withNameForm(k, device);
+      const bytes = await withNameForm(k, device, nameAnswers());
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       link.download = `${k.id}-submission-forms.pdf`;
@@ -208,18 +220,34 @@ async function showDesign() {
   });
 }
 
-// The kingdom's name form (blank, for now: see ROADMAP.md), put in front of
-// the filled-in device form, as one PDF. The kingdoms' name forms are kept
-// beside their device forms on Shieldpainter (kingdom_forms/).
+// The name as the Name Form Tool keeps it, or null.
+function nameAnswers() {
+  try {
+    const answers = JSON.parse(recall(NAME_STORE));
+    return answers && answers.v === 1 ? answers : null;
+  } catch (e) { return null; }
+}
+
+function showName() {
+  const answers = nameAnswers();
+  $('nameSection').innerHTML = `<h2>${esc(TEXT.nameHeading)}</h2>` + (answers && answers.name
+    ? `<p class="blazon">${esc(answers.name)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.changeName)}</a></p>`
+    : `<p class="muted">${esc(TEXT.noName)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.documentName)}</a></p>`);
+}
+// (Up to date when the Name Form Tool is changed in another tab, too.)
+window.addEventListener('storage', e => { if (e.key === NAME_STORE || e.key === null) showName(); });
+
+// The kingdom's name form, filled in with the name (if one has been
+// documented), put in front of the filled-in device form, as one PDF. The
+// kingdoms' name forms are kept beside their device forms on Shieldpainter
+// (kingdom_forms/).
 // Both forms use the same field names ("Society Name", "Action Type"...), so
 // the name form's fields are renamed " (name form)": otherwise a PDF reader
 // would treat the two forms' fields as one, and typing in one would fill in
 // (or untick) the other.
-async function withNameForm(kingdom, deviceBytes) {
+async function withNameForm(kingdom, deviceBytes, answers) {
   const L = window.PDFLib;     // (loaded by Shieldpainter's forms.js when it made the device form)
-  const answer = await fetch(`${SHIELDPAINTER}kingdom_forms/${kingdom.id}_name_form.pdf`);
-  if (!answer.ok) throw new Error(`no name form for ${kingdom.name}`);
-  const nameDoc = await L.PDFDocument.load(await answer.arrayBuffer());
+  const nameDoc = await nameFormDoc(SHIELDPAINTER, kingdom, answers);
   for (const field of nameDoc.getForm().getFields()) {
     field.acroField.dict.set(L.PDFName.of('T'), L.PDFHexString.fromText(field.getName() + ' (name form)'));
   }
@@ -241,6 +269,7 @@ async function withNameForm(kingdom, deviceBytes) {
   return doc.save({ updateFieldAppearances: false });
 }
 
+showName();
 showDesign();
 </script>
 </body>
