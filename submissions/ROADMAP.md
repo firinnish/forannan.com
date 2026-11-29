@@ -15,7 +15,8 @@ stay standalone tools as well.
 - **The design travels in the link.** Shieldpainter's "Save & add name form"
   button opens `https://forannan.com/submissions/#design=<text>`, where the
   text is the design (Shieldpainter's own description of a shield) as
-  base64url-encoded JSON: `{ v: 1, field, groups }`. The walkthrough keeps it
+  base64url-encoded JSON: `{ v: 1, field, groups, palette }`, where `palette` is
+  the colour scheme chosen on Shieldpainter (the walkthrough draws in it). The walkthrough keeps it
   in the browser too, so a reload does not lose it. (`v` is the format's
   version: bump it if the description ever changes shape, and keep reading
   the old one.)

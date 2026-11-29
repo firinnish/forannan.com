@@ -107,7 +107,8 @@ const remember = (key, value) => { try { localStorage.setItem(key, value); } cat
 const recall = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 
 // The design: from the link if there is one (then kept), else as kept before.
-// It travels as base64url-encoded JSON: { v: 1, field, groups }.
+// It travels as base64url-encoded JSON: { v: 1, field, groups, palette }
+// (palette: the id of the colour scheme chosen on Shieldpainter; optional).
 function designText() {
   const m = location.hash.match(/(?:^#|&)design=([^&]+)/);
   if (m) { remember(STORE, m[1]); return m[1]; }
@@ -130,10 +131,13 @@ async function showDesign() {
     section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.badDesign)}</p>`; return;
   }
   section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.loading)}</p>`;
-  let loadLibrary, loadPicture, shieldSVG, blazon, KINGDOMS, makeForm, FORM_PICTURE, shieldPNG;
+  let loadLibrary, loadPicture, shieldSVG, blazon, KINGDOMS, makeForm, FORM_PICTURE, shieldPNG, usePalette, DEFAULT_PALETTE;
   try {
-    [{ loadLibrary, loadPicture }, { shieldSVG }, { blazon }, { KINGDOMS, makeForm, FORM_PICTURE }, { shieldPNG }] =
-      await Promise.all(['art.js', 'draw.js', 'shield.js', 'forms.js', 'export.js'].map(core));
+    [{ loadLibrary, loadPicture }, { shieldSVG }, { blazon }, { KINGDOMS, makeForm, FORM_PICTURE }, { shieldPNG }, { usePalette, DEFAULT_PALETTE }] =
+      await Promise.all(['art.js', 'draw.js', 'shield.js', 'forms.js', 'export.js', 'palettes.js'].map(core));
+    // The colours the design was made in on Shieldpainter (or Shieldpainter's
+    // default palette, for a link from before palettes were passed along).
+    usePalette(design.palette || DEFAULT_PALETTE);
     await loadLibrary();
     // The charge pictures this design uses. Shieldpainter loads only its own
     // few pictures at the start, and each of the 2,000 from Traceable Heraldic
