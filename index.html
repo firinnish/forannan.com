@@ -22,7 +22,7 @@
     color: var(--ink);
     font-family: 'Open Sans', Arial, sans-serif;
     /* Colour shows while the parchment image loads. */
-    background: #d9c6a2 url("parchment.jpg") center / cover fixed;
+    background: #d9c6a2 url("parchment.webp") center / cover fixed;
   }
 
   /* Everything inside .page scales with its width (cqw units),
@@ -55,11 +55,17 @@
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
   }
 
+  /* One block of text inside the L-shaped border and on down past the
+     extra sidebar below it. Sizes in cqw (the frame is 83cqw wide):
+     L border 1500x904 -> 50cqw tall; sidebar 200x905 at 9.35cqw wide
+     -> 42.3cqw tall, placed 1cqw below the L. */
   .frame {
     position: relative;
     width: 83%;
-    aspect-ratio: 3088 / 1862;
-    background: url("forannan_website_knotborder.png") top left / 100% auto no-repeat;
+    min-height: 93.3cqw;
+    background:
+      url("knotborder_main.webp") 0 0 / 100% auto no-repeat,
+      url("knotborder_extra.webp") 0 51cqw / 9.35cqw auto no-repeat;
     /* Clears the inner edge of the L-shaped border (~11% of its width). */
     padding: 12cqw 0 3cqw 12cqw;
     display: grid;
@@ -97,7 +103,7 @@
     .arms { width: 17%; top: 2cqw; }
     .frame {
       width: auto;
-      aspect-ratio: auto;
+      min-height: 0;
       background: none;
       padding: 10cqw 1cqw 0;
       grid-template-columns: 1fr;
