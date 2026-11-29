@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heraldry Submissions Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #111; --ink-lt: #4a4238; --link: #1b3f8f; --card: rgba(255, 252, 244, 0.78); --line: #b9a57f; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font-family: 'Open Sans', Arial, sans-serif; line-height: 1.55;
+    background: #d9c6a2 url("../parchment.webp") center / cover fixed;
+  }
+  main { width: min(100%, 860px); margin: 0 auto; padding: 2rem 16px 4rem; }
+  h1, h2 { font-family: 'Uncial Antiqua', 'Kells SD', serif; font-weight: 400; line-height: 1.15; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 1.2rem; }
+  h2 { font-size: clamp(1.3rem, 3.4vw, 1.8rem); margin: 0 0 0.6rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.3rem; margin: 0 0 1.2rem; }
+  a { color: var(--link); }
+  .home { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  .muted { color: var(--ink-lt); }
+  .design { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
+  .design .shield { width: 180px; flex: none; }
+  .design .shield svg { width: 100%; height: auto; display: block; }
+  .design .details { flex: 1 1 260px; }
+  .blazon { font-style: italic; font-size: 1.05rem; margin: 0 0 0.8rem; }
+  label { font-weight: 600; }
+  select { font: inherit; padding: 4px 6px; margin: 0.3rem 0.6rem 0.6rem 0; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #5b4f8a; background: #5b4f8a; color: #fff; cursor: pointer; }
+  button[disabled] { opacity: 0.5; cursor: default; }
+  .note { font-size: 0.9rem; color: var(--ink-lt); }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="../">← forannan.com</a>
+  <h1>Heraldry Submissions Tools</h1>
+
+  <!-- The maintainer's text (November 2026), as written. -->
+  <section>
+    <p>I created these tools to take headaches out of the submissions process. They will help you find the right links, create your device image, document your name, create a correctly-filled out PDF, and figure out where to send it.</p>
+    <p>You can use either <a href="https://shieldpainter.forannan.com/apps/search/">Shieldpainter</a> or the <a href="https://formfiller.forannan.com/">Name Form Filler</a> as standalone tools, or use this page for a walkthrough of the entire process.</p>
+  </section>
+
+  <section>
+    <p>Step one is to select a name. I don't currently have any tools to help you do this; you should consult others' excellent resources elsewhere, such as:</p>
+    <ul>
+      <li>The SCA's collection of name articles at <a href="https://heraldry.sca.org/names/resources/">https://heraldry.sca.org/names/resources/</a></li>
+      <li>The Dictionary of Medieval Names from European Sources (DMNES) <a href="https://dmnes.org/names">https://dmnes.org/names</a></li>
+      <li>The College of St Gabriel <a href="https://s-gabriel.org/names/index.shtml">https://s-gabriel.org/names/index.shtml</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <p>Next you will select a device: go to Shieldpainter <a href="https://shieldpainter.forannan.com/apps/search/">https://shieldpainter.forannan.com/apps/search/</a> and design something you're happy with. Make sure to do a conflict-check. The purple "search O&amp;A" button will fill out a Complex Search Form; if you are not a herald, it will probably be helpful if you hit that button and send the URL to your herald. Once you are happy with a conflict-free design, hit "Save &amp; add name form". That will bring you back here to enter your details.</p>
+    <p>Once you enter all your details here, both the name form and the device form will be automatically filled out.</p>
+  </section>
+
+  <!-- The design brought back from Shieldpainter, and its device form. -->
+  <section id="designSection" aria-live="polite"></section>
+</main>
+
+<script type="module">
+// ---------------------------------------------------------------------------
+// How this page works (see ROADMAP.md beside it for what is still to come):
+//
+//  * Shieldpainter's "Save & add name form" button opens this page with the
+//    design in the link: #design=<the design as text>. The design is the same
+//    description of a shield that Shieldpainter draws from (its core/shield.js).
+//    The page keeps it in this browser too, so a reload does not lose it.
+//  * Everything heraldic comes from Shieldpainter itself: this page loads its
+//    code from shieldpainter.forannan.com to draw the design, write the blazon
+//    and fill in the kingdom's device form. So there is one copy of all that,
+//    and Shieldpainter's fixes and new kingdoms reach this page by themselves.
+//    (For testing against a local Shieldpainter: ?shieldpainter=http://localhost:8768/)
+// ---------------------------------------------------------------------------
+
+// ALL THE WORDS this page adds live here (the maintainer writes them):
+// lines marked DRAFT are placeholders to rewrite.
+const TEXT = {
+  designHeading: 'Your device',                                                    // DRAFT
+  noDesign: 'No design yet. Design one in Shieldpainter, then press "Save & add name form" there to bring it here.', // DRAFT
+  badDesign: 'The design in this link could not be read. Please go back to Shieldpainter and press "Save & add name form" again.', // DRAFT
+  loading: 'Loading your design…',                                                 // DRAFT
+  kingdom: 'Your kingdom:',                                                        // DRAFT
+  chooseKingdom: '(choose your kingdom)',                                          // DRAFT
+  generateForm: 'Generate form',
+  instructions: 'Instructions for submissions',
+  making: 'Making the form…',                                                      // DRAFT
+  failed: 'Sorry, the form could not be made.',                                    // DRAFT
+  changeDesign: 'Change this design in Shieldpainter',                             // DRAFT
+  noShieldpainter: 'Shieldpainter could not be reached, so your design cannot be shown. Please try again later.', // DRAFT
+  nameFormSoon: 'Filling in the name form on this page is still being built. Until then, the Name Form Filler does it on its own: https://formfiller.forannan.com/', // DRAFT
+};
+
+const params = new URLSearchParams(location.search);
+const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/').replace(/\/?$/, '/');
+const core = file => import(SHIELDPAINTER + 'core/' + file);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const STORE = 'submissionsDesign', KINGDOM_STORE = 'submissionsKingdom';
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* private window: not kept */ } };
+const recall = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+
+// The design: from the link if there is one (then kept), else as kept before.
+// It travels as base64url-encoded JSON: { v: 1, field, groups }.
+function designText() {
+  const m = location.hash.match(/(?:^#|&)design=([^&]+)/);
+  if (m) { remember(STORE, m[1]); return m[1]; }
+  return recall(STORE);
+}
+function decode(text) {
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
+  const json = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+  const design = JSON.parse(json);
+  if (!design || design.v !== 1 || !('field' in design) || !Array.isArray(design.groups)) throw new Error('not a design');
+  return design;
+}
+
+async function showDesign() {
+  const section = $('designSection');
+  const text = designText();
+  if (!text) { section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.noDesign)}</p>`; return; }
+  let design;
+  try { design = decode(text); } catch (e) {
+    section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.badDesign)}</p>`; return;
+  }
+  section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.loading)}</p>`;
+  let loadLibrary, shieldSVG, blazon, KINGDOMS, makeForm, FORM_PICTURE, shieldPNG;
+  try {
+    [{ loadLibrary }, { shieldSVG }, { blazon }, { KINGDOMS, makeForm, FORM_PICTURE }, { shieldPNG }] =
+      await Promise.all(['art.js', 'draw.js', 'shield.js', 'forms.js', 'export.js'].map(core));
+    await loadLibrary();      // (the charge pictures, so they draw as themselves and not as blobs)
+  } catch (err) {
+    console.error(err);
+    section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.noShieldpainter)}</p>`;
+    return;
+  }
+  const words = blazon(design.field, design.groups);
+  const saved = recall(KINGDOM_STORE);
+  section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2>
+    <div class="design">
+      <div class="shield">${shieldSVG(design.field, { charges: design.groups, title: words })}</div>
+      <div class="details">
+        <p class="blazon">${esc(words)}</p>
+        <label for="kingdom">${esc(TEXT.kingdom)}</label><br>
+        <select id="kingdom"><option value="">${esc(TEXT.chooseKingdom)}</option>${KINGDOMS.map(k =>
+          `<option value="${k.id}"${k.id === saved ? ' selected' : ''}>${esc(k.name)}</option>`).join('')}</select>
+        <button id="makeForm" type="button">${esc(TEXT.generateForm)}</button>
+        <p id="instructions"></p>
+        <p class="note" id="formNote" role="status" hidden></p>
+        <p><a href="${esc(SHIELDPAINTER)}apps/search/">${esc(TEXT.changeDesign)}</a></p>
+      </div>
+    </div>
+    <p class="note">${esc(TEXT.nameFormSoon)}</p>`;
+
+  const pick = () => KINGDOMS.find(k => k.id === $('kingdom').value) || null;
+  const update = () => {
+    const k = pick();
+    $('makeForm').disabled = !k || k.form === false;
+    $('instructions').innerHTML = k ? `<a href="${esc(k.instructions)}" target="_blank" rel="noopener">${esc(TEXT.instructions)}</a>` : '';
+    if (k) remember(KINGDOM_STORE, k.id);
+  };
+  $('kingdom').addEventListener('change', update);
+  update();
+
+  $('makeForm').addEventListener('click', async () => {
+    const k = pick();
+    if (!k) return;
+    const note = $('formNote');
+    note.textContent = TEXT.making; note.hidden = false;
+    try {
+      const [colour, outline] = await Promise.all([
+        shieldPNG(design.field, design.groups, FORM_PICTURE),
+        shieldPNG(design.field, design.groups, { ...FORM_PICTURE, outlines: true })]);
+      const bytes = await makeForm(k, { colour, outline, blazon: words });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      link.download = `${k.id}-device-form.pdf`;
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      note.hidden = true;
+    } catch (err) {
+      console.error(err);
+      note.textContent = TEXT.failed;
+    }
+  });
+}
+
+showDesign();
+</script>
+</body>
+</html>
