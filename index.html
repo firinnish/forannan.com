@@ -92,6 +92,14 @@
     color: var(--ink-lt);
   }
   li::before { content: "- "; }
+  ul ul { margin: 0 0 0 1.2em; font-size: 1em; }
+  /* A short description under a link. */
+  .desc {
+    display: block;
+    margin: 0 0 0.3em 0.75em;
+    font-size: 0.9em;
+    line-height: 1.45;
+  }
   a { color: var(--link); text-decoration: none; }
   a:hover, a:focus-visible { text-decoration: underline; }
   a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -127,41 +135,84 @@
       <section>
         <h2>Maps</h2>
         <ul>
-          <li><a href="https://pre1600.events/">EventScout</a>, an auto-updating map of SCA events</li>
-          <li>sporcle quizzes</li>
+          <li><a href="https://pre1600.events/">EventScout</a>
+            <span class="desc">An auto-updating map of SCA events &amp; practices.</span></li>
+          <li>Sporcle quizzes
+            <ul>
+              <li><a href="https://www.sporcle.com/games/forannan/kingdoms-of-the-sca">Kingdoms of the SCA</a></li>
+              <li><a href="https://www.sporcle.com/games/forannan/find-the-kingdoms-of-the-sca">Find the kingdoms</a></li>
+              <li><a href="https://www.sporcle.com/games/forannan/baronies-and-shires-of-atlantia">Baronies and shires of Atlantia</a></li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section>
         <h2>Heraldry</h2>
         <ul>
-          <!-- Becomes https://shieldpainter.forannan.com/ once that address is live. -->
-          <li><a href="https://firinnish.github.io/sca_heraldry_suggester/">shieldpainter</a></li>
-          <!-- Becomes https://formfiller.forannan.com/ once that address is live. -->
-          <li><a href="https://firinnish.github.io/magicnameformfiller/">formfiller</a></li>
-        </ul>
-      </section>
-      <section>
-        <h2>Bardic</h2>
-        <ul>
-          <li><a href="https://www.youtube.com/@Forann%C3%A1nGl%C3%B3rach/">youtube</a></li>
-          <li>bardic torch</li>
+          <li><a href="https://shieldpainter.forannan.com/">Shieldpainter</a>
+            <span class="desc">A consulting tool for heralds: it creates images of devices / coats of arms that you can save in full colour or as outlines to colour yourself, suggests alternative designs with the elements you want, and writes the Complex Search Form query to help you conflict-check.</span></li>
+          <li><a href="https://formfiller.forannan.com/">Magic Form-Filler</a>
+            <span class="desc">Helps you fill out a name submission form correctly and save it as a PDF.</span></li>
+          <li><a href="https://forannanglorach.wordpress.com/2025/12/02/heraldic-consult-table-posters/">Consult table posters</a></li>
+          <li><a href="https://forannanglorach.wordpress.com/2025/12/02/atlantian-court-cheat-sheets/">Atlantian court cheat-sheets</a></li>
+          <li>Colourblindness work
+            <ul>
+              <li><a href="https://forannanglorach.wordpress.com/2026/10/09/a-colourblind-friendly-heraldic-palette/">Colourblind-friendly heraldic palette</a></li>
+              <li><a href="https://forannanglorach.wordpress.com/2026/11/10/hatching-diapering-for-accessibility-easy-printing/">Hatching-diapering</a></li>
+            </ul>
+          </li>
+          <li>Heraldic articles
+            <ul>
+              <li><a href="https://forannanglorach.wordpress.com/2025/12/02/does-it-matter-how-my-device-gets-drawn-on-heraldically-identical-pictures/">Does it matter how my device gets drawn?</a></li>
+              <li><a href="https://forannanglorach.wordpress.com/2026/02/09/on-choosing-a-persona/">On choosing a persona</a></li>
+            </ul>
+          </li>
         </ul>
       </section>
     </div>
 
     <div class="col">
       <section>
-        <h2>Links</h2>
+        <h2>Bardic</h2>
         <ul>
-          <li>about me</li>
-          <li><a href="https://forannanglorach.wordpress.com/">wordpress</a></li>
-          <li>OP</li>
+          <li><a href="https://www.youtube.com/@Forann%C3%A1nGl%C3%B3rach">My YouTube</a></li>
+          <li><a href="https://bardictorch.miraheze.org/wiki/Main_Page">Bardic Torch</a>
+            <span class="desc">A publicly editable wiki for bardic repertoire, searchable by topic, theme, century and other criteria.</span></li>
+          <li>Songs
+            <ul>
+              <li><a href="https://forannanglorach.wordpress.com/2026/01/13/heirs-of-atlantis/">Heirs of Atlantis</a></li>
+              <li><a href="https://forannanglorach.wordpress.com/2026/08/25/vivat-alive-alive-alive/">Vivat</a></li>
+              <li><a href="https://forannanglorach.wordpress.com/2026/10/09/not-yet-done/">Not Yet Done</a></li>
+            </ul>
+          </li>
         </ul>
       </section>
       <section>
-        <h2>Other</h2>
+        <h2>Links</h2>
         <ul>
-          <li>some other stuff</li>
+          <li><a href="https://forannanglorach.wordpress.com/">WordPress</a></li>
+          <li><a href="https://op.atlantia.sca.org/op_ind.php?atlantian_id=12417">OP</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Fighting</h2>
+        <ul>
+          <li><a href="https://forannanglorach.wordpress.com/2026/10/09/proposal-for-an-experiment-with-disability-inclusive-fighting/">Proposal for an experiment with disability accommodations</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Fabric arts</h2>
+        <ul>
+          <li><a href="https://forannanglorach.wordpress.com/2025/12/11/heraldic-belt-pouches/">Belt pouches</a></li>
+          <li><a href="https://forannanglorach.wordpress.com/2026/02/08/super-easy-lined-cloaks/">Cloaks</a></li>
+          <li><a href="https://forannanglorach.wordpress.com/2026/10/09/making-fighting-tabards/">Fighting tabards</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <ul>
+          <li><a href="https://forannanglorach.wordpress.com/2026/10/09/latin-poetry-for-absolute-beginners-who-dont-speak-latin-class-materials-thoughts/">Latin poetry class</a></li>
+          <li><a href="https://forannanglorach.wordpress.com/2026/09/30/colouring-pages-for-youth-heraldry/">Youth colouring pages</a></li>
         </ul>
       </section>
     </div>
