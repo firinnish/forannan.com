@@ -191,7 +191,7 @@
       <p>If you're not sure the best way to contact your herald, leave this blank and let them fill it in.</p>
     </div>
 
-    <p><button id="makeForm" type="button">Download forms</button></p>
+    <p><button id="makeForm" type="button">Download forms</button><!-- DRAFT --></p>
     <p class="note" id="formNote" role="status" hidden></p>
   </section>
 </main>
@@ -219,7 +219,7 @@
 //  * The submitter's details are asked once, at the end, and put on every form
 //    (namefill.js: fillDetails).
 // ---------------------------------------------------------------------------
-import { nameFormDoc, fillDetails, drawFields } from './namefill.js';
+import { nameFormDoc, fillDetails, drawFields, fileNamePart } from './namefill.js';
 
 // ALL THE WORDS this page adds live here (the maintainer writes them):
 // lines marked DRAFT are placeholders to rewrite.
@@ -484,6 +484,24 @@ async function makeForms(kingdom) {
   return deviceDoc.save({ updateFieldAppearances: false });
 }
 
+// The download is named for whose forms these are, so the submissions herald can tell:
+// alys_smyth_name_form.pdf, alys_smyth_device_form.pdf or
+// alys_smyth_name_and_device_forms.pdf. The Society Name, else the name being submitted;
+// with neither yet, the device's first charge from its blazon (lion_device_form.pdf).
+function primaryCharge() {
+  if (!ready) return '';
+  // "Gules, on a chevron argent three mullets sable." -> "chevron": the words after the
+  // field, without the articles and numbers in front.
+  const words = ready.words.split(',').slice(1).join(',').trim().split(/\s+/);
+  const skip = /^(a|an|on|one|two|three|four|five|six|seven|eight|nine|ten|in)$/i;
+  return fileNamePart(words.find(w => !skip.test(w)) || '');
+}
+function downloadName() {
+  const kind = wantsName() && wantsArmory() ? 'name_and_device_forms' : wantsName() ? 'name_form' : 'device_form';
+  const who = fileNamePart(details().societyName) || fileNamePart(nameAnswers()?.name) || (wantsArmory() ? primaryCharge() : '');
+  return (who ? `${who}_` : '') + kind + '.pdf';
+}
+
 $('makeForm').addEventListener('click', async () => {
   const k = pick();
   if (!k) return;
@@ -493,7 +511,7 @@ $('makeForm').addEventListener('click', async () => {
     const bytes = await makeForms(k);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    link.download = `${k.id}-submission-forms.pdf`;
+    link.download = downloadName();
     document.body.append(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     note.hidden = true;

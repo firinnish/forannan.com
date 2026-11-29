@@ -13,6 +13,7 @@ input[readonly] { background: #eee; color: #666; cursor: not-allowed; }
 input.field-error { border-color: #a00; background: #fee; }
 .date-warning { font-size: 0.85em; margin: 4px 0 0; }
 .date-warning.date-error { color: #a00; }
+.gender-warning { color: #a00; font-size: 0.85em; margin: 4px 0 0; }
 .date-warning.date-info { color: #555; font-style: italic; }
 .year-warning { color: #a00; font-size: 0.85em; margin: 4px 0 0; }
 .culture-constrained-note { color: #555; font-size: 0.85em; font-style: italic; margin: 4px 0 0; }
@@ -262,223 +263,19 @@ This webpage generates a correctly-filled-out copy of your kingdom's official in
       <div id="structuredDocsWrap">
         <div class="field full" style="margin-top:14px;">
           <label>Name Documentation and Consultation Notes</label>
-          <p>This section will write itself automatically if you fill in the fields below. We need to fully cite each source that you used. For example, if you used an article called "1001 Cool Medieval Arabic Names" by Herald McHeraldface that you found on cool-SCA-name-articles dot com, you need to put "1001 Cool Medieval Arabic Names" as the source title, Herald McHeraldface as the source author, and cool-SCA-name-articles dot com as the source URL.</p>
+          <p>This section will write itself automatically if you fill in the fields below.</p>
         </div>
 
-        <fieldset id="gn1Block">
-          <legend>Given name</legend>
-          <div class="field">
-            <label>Given name</label>
-            <input type="text" class="f-name">
-          </div>
-          <div class="field">
-            <label>Gender</label>
-            <select class="f-gender">
-              <option value="">— not specified —</option>
-              <option value="masculine">Masculine</option>
-              <option value="feminine">Feminine</option>
-              <option value="neutral">Neutral</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Language or culture</label>
-            <input type="text" class="f-culture" placeholder="e.g. French, Arabic">
-          </div>
-          <div class="field">
-            <label>Date in source</label>
-            <input type="text" class="f-date" placeholder="e.g. 1250">
-            <p class="date-warning" hidden></p>
-          </div>
-          <div class="structured-citation">
-          <div class="field">
-            <label>Title of source, eg. "The History of Greek Names" or "A Collection Of Byzantine Names From Tax Records"</label>
-            <input type="text" class="f-title">
-          </div>
-          <div class="field">
-            <label>Author of source (the name of the writer of the article/book)</label>
-            <input type="text" class="f-author">
-          </div>
-          <div class="field">
-            <label>Source URL</label>
-            <input type="text" class="f-url">
-            <p class="source-fetch-hint" hidden></p>
-          </div>
-          </div>
-          <div class="field">
-            <label class="pill" style="width:fit-content;">
-              <input type="checkbox" class="use-free-citation">
-              Let me write my citation as free text
-            </label>
-          </div>
-          <div class="field free-citation-wrap" hidden>
-            <label>Citation</label>
-            <textarea class="f-freecite" rows="2" placeholder="e.g. Personal correspondence with Dr. A. Scholar, 12 March 2024"></textarea>
-          </div>
-        </fieldset>
+        <!-- The given names and bynames: one block of questions each, made by
+             blockHtml() in the script below. -->
+        <div id="givenNameBlocks"></div>
+        <p class="date-warning date-error" id="manyGivenNamesWarning" hidden></p>
 
-        <div class="field full">
-          <label class="pill" style="width:fit-content;">
-            <input type="checkbox" id="addAnotherGivenName">
-            Add another given name
-          </label>
-        </div>
+        <div id="bynameBlocks"></div>
+        <p class="date-warning date-error" id="manyBynamesWarning" hidden></p>
 
-        <fieldset id="gn2Block" hidden>
-          <legend>Second given name</legend>
-          <div class="field">
-            <label>Given name</label>
-            <input type="text" class="f-name">
-          </div>
-          <div class="field">
-            <label>Gender</label>
-            <select class="f-gender">
-              <option value="">— not specified —</option>
-              <option value="masculine">Masculine</option>
-              <option value="feminine">Feminine</option>
-              <option value="neutral">Neutral</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Language or culture</label>
-            <input type="text" class="f-culture" readonly>
-            <select class="f-culture-choice" hidden></select>
-            <p class="culture-constrained-note" hidden></p>
-            <label class="pill" style="width:fit-content; margin-top:6px;">
-              <input type="checkbox" class="use-different-culture">
-              Use a different language or culture
-            </label>
-          </div>
-          <div class="field culture-mix-wrap" id="cultureMixWrap-gn2" hidden>
-            <label id="cultureMixLabel-gn2"></label>
-            <div class="choice-row">
-              <label class="pill"><input type="radio" name="cultureMixAllowed-gn2" value="yes"> Yes</label>
-              <label class="pill"><input type="radio" name="cultureMixAllowed-gn2" value="no"> No / not sure</label>
-            </div>
-          </div>
-          <div class="field">
-            <label>Date in source</label>
-            <input type="text" class="f-date" placeholder="e.g. 1250">
-            <p class="date-warning" hidden></p>
-          </div>
-          <div class="structured-citation">
-          <div class="field">
-            <label>Title of source</label>
-            <input type="text" class="f-title">
-          </div>
-          <div class="field">
-            <label>Author of source</label>
-            <input type="text" class="f-author">
-          </div>
-          <div class="field">
-            <label>Source for given name — URL</label>
-            <input type="text" class="f-url">
-            <p class="source-fetch-hint" hidden></p>
-          </div>
-          </div>
-          <div class="field">
-            <label class="pill" style="width:fit-content;">
-              <input type="checkbox" class="use-free-citation">
-              Let me write my citation as free text
-            </label>
-          </div>
-          <div class="field free-citation-wrap" hidden>
-            <label>Citation</label>
-            <textarea class="f-freecite" rows="2" placeholder="e.g. Personal correspondence with Dr. A. Scholar, 12 March 2024"></textarea>
-          </div>
-        </fieldset>
-
-        <div class="field full" id="multiGivenNamesWrap" hidden>
-          <label id="multiGivenNamesLabel"></label>
-          <div class="choice-row">
-            <label class="pill"><input type="radio" name="multiGivenNamesAllowed" value="yes"> Yes</label>
-            <label class="pill"><input type="radio" name="multiGivenNamesAllowed" value="no"> No / not sure</label>
-          </div>
-        </div>
-
-        <fieldset id="byn1Block" style="margin-top:14px;">
-          <legend>Byname</legend>
-          <div class="field">
-            <label>Byname</label>
-            <input type="text" class="f-name">
-          </div>
-          <div class="field">
-            <label>Type</label>
-            <select class="byn-type">
-              <option value="">— not specified —</option>
-              <option value="locative">Locative</option>
-              <option value="occupational">Occupational</option>
-              <option value="patronymic">Patronymic</option>
-              <option value="metronymic">Metronymic</option>
-              <option value="descriptive">Descriptive</option>
-              <option value="family surname">Family surname</option>
-              <option value="ethnic">Ethnic/national</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          <div class="field byn-type-other-wrap" hidden>
-            <label>Specify byname type</label>
-            <input type="text" class="byn-type-other">
-          </div>
-          <div class="field">
-            <label>Gender</label>
-            <select class="f-gender">
-              <option value="">— not specified —</option>
-              <option value="masculine">Masculine</option>
-              <option value="feminine">Feminine</option>
-              <option value="neutral">Neutral</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Language or culture</label>
-            <input type="text" class="f-culture" readonly>
-            <select class="f-culture-choice" hidden></select>
-            <p class="culture-constrained-note" hidden></p>
-            <label class="pill" style="width:fit-content; margin-top:6px;">
-              <input type="checkbox" class="use-different-culture">
-              Use a different language or culture
-            </label>
-          </div>
-          <div class="field culture-mix-wrap" id="cultureMixWrap-byn1" hidden>
-            <label id="cultureMixLabel-byn1"></label>
-            <div class="choice-row">
-              <label class="pill"><input type="radio" name="cultureMixAllowed-byn1" value="yes"> Yes</label>
-              <label class="pill"><input type="radio" name="cultureMixAllowed-byn1" value="no"> No / not sure</label>
-            </div>
-          </div>
-          <div class="field">
-            <label>Date in source</label>
-            <input type="text" class="f-date" placeholder="e.g. 1250">
-            <p class="date-warning" hidden></p>
-          </div>
-          <div class="structured-citation">
-          <div class="field">
-            <label>Title of source</label>
-            <input type="text" class="f-title">
-          </div>
-          <div class="field">
-            <label>Author of source</label>
-            <input type="text" class="f-author">
-          </div>
-          <div class="field">
-            <label>Source for byname — URL</label>
-            <input type="text" class="f-url">
-            <p class="source-fetch-hint" hidden></p>
-          </div>
-          </div>
-          <div class="field">
-            <label class="pill" style="width:fit-content;">
-              <input type="checkbox" class="use-free-citation">
-              Let me write my citation as free text
-            </label>
-          </div>
-          <div class="field free-citation-wrap" hidden>
-            <label>Citation</label>
-            <textarea class="f-freecite" rows="2" placeholder="e.g. Personal correspondence with Dr. A. Scholar, 12 March 2024"></textarea>
-          </div>
-        </fieldset>
-
-        <div class="field full" id="bynameSenaWrap-byn1">
-          <label id="bynameSenaLabel-byn1"></label>
+        <div class="field full" id="patternWrap" hidden>
+          <label id="patternLabel"></label>
           <details class="byname-explainer">
             <summary>Click for an explanation of byname types</summary>
             <ul>
@@ -492,117 +289,13 @@ This webpage generates a correctly-filled-out copy of your kingdom's official in
             </ul>
           </details>
           <div class="choice-row">
-            <label class="pill"><input type="radio" name="bynameSenaAllowed-byn1" value="yes"> Yes</label>
-            <label class="pill"><input type="radio" name="bynameSenaAllowed-byn1" value="no"> No / not sure</label>
+            <label class="pill"><input type="radio" name="patternAllowed" value="yes"> Yes</label>
+            <label class="pill"><input type="radio" name="patternAllowed" value="no"> No / not sure</label>
+            <label class="pill"><input type="radio" name="patternAllowed" value="evidence"> I have evidence to support this pattern</label>
           </div>
-        </div>
-
-        <div class="field full">
-          <label class="pill" style="width:fit-content;">
-            <input type="checkbox" id="addAnotherByname">
-            Add another byname
-          </label>
-        </div>
-
-        <fieldset id="byn2Block" style="margin-top:14px;" hidden>
-          <legend>Second byname</legend>
-          <div class="field">
-            <label>Byname</label>
-            <input type="text" class="f-name">
-          </div>
-          <div class="field">
-            <label>Type</label>
-            <select class="byn-type">
-              <option value="">— not specified —</option>
-              <option value="locative">Locative</option>
-              <option value="occupational">Occupational</option>
-              <option value="patronymic">Patronymic</option>
-              <option value="metronymic">Metronymic</option>
-              <option value="descriptive">Descriptive</option>
-              <option value="family surname">Family surname</option>
-              <option value="ethnic">Ethnic/national</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          <div class="field byn-type-other-wrap" hidden>
-            <label>Specify byname type</label>
-            <input type="text" class="byn-type-other">
-          </div>
-          <div class="field">
-            <label>Gender</label>
-            <select class="f-gender">
-              <option value="">— not specified —</option>
-              <option value="masculine">Masculine</option>
-              <option value="feminine">Feminine</option>
-              <option value="neutral">Neutral</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Language or culture</label>
-            <input type="text" class="f-culture" readonly>
-            <select class="f-culture-choice" hidden></select>
-            <p class="culture-constrained-note" hidden></p>
-            <label class="pill" style="width:fit-content; margin-top:6px;">
-              <input type="checkbox" class="use-different-culture">
-              Use a different language or culture
-            </label>
-          </div>
-          <div class="field culture-mix-wrap" id="cultureMixWrap-byn2" hidden>
-            <label id="cultureMixLabel-byn2"></label>
-            <div class="choice-row">
-              <label class="pill"><input type="radio" name="cultureMixAllowed-byn2" value="yes"> Yes</label>
-              <label class="pill"><input type="radio" name="cultureMixAllowed-byn2" value="no"> No / not sure</label>
-            </div>
-          </div>
-          <div class="field">
-            <label>Date in source</label>
-            <input type="text" class="f-date" placeholder="e.g. 1250">
-            <p class="date-warning" hidden></p>
-          </div>
-          <div class="structured-citation">
-          <div class="field">
-            <label>Title of source</label>
-            <input type="text" class="f-title">
-          </div>
-          <div class="field">
-            <label>Author of source</label>
-            <input type="text" class="f-author">
-          </div>
-          <div class="field">
-            <label>Source for byname — URL</label>
-            <input type="text" class="f-url">
-            <p class="source-fetch-hint" hidden></p>
-          </div>
-          </div>
-          <div class="field">
-            <label class="pill" style="width:fit-content;">
-              <input type="checkbox" class="use-free-citation">
-              Let me write my citation as free text
-            </label>
-          </div>
-          <div class="field free-citation-wrap" hidden>
-            <label>Citation</label>
-            <textarea class="f-freecite" rows="2" placeholder="e.g. Personal correspondence with Dr. A. Scholar, 12 March 2024"></textarea>
-          </div>
-        </fieldset>
-
-        <div class="field full" id="bynameSenaWrap-byn2" hidden>
-          <label id="bynameSenaLabel-byn2"></label>
-          <details class="byname-explainer">
-            <summary>Click for an explanation of byname types</summary>
-            <ul>
-              <li><a href="https://en.wikipedia.org/wiki/Toponymic_surname" target="_blank" rel="noopener">Locatives</a> refer to places — eg. "Jack de London" means a person from London, or "Mary of the Forest" might mean somebody who lives in the woods.</li>
-              <li><a href="https://en.wikipedia.org/wiki/Occupational_surname" target="_blank" rel="noopener">Occupational</a> bynames refer to jobs — eg. "Emma the Weaver" or "Richard the Smith". Sometimes they aren't literal — eg. in some cultures, "Richard Hammer" or "Richard Iron" might be a smith.</li>
-              <li><a href="https://en.wikipedia.org/wiki/Patronymic_surname" target="_blank" rel="noopener">Patronymics</a> identify people by their father — eg. "Elizabeth daughter of Thomas" or "Jacob Thomasson".</li>
-              <li><a href="https://en.wikipedia.org/wiki/Matronymic" target="_blank" rel="noopener">Metronymics</a> identify people by their mothers — eg. "Elizabeth daughter of Katherine" or "Jacob Katherineson".</li>
-              <li><a href="https://en.wikipedia.org/wiki/Descriptive_surname" target="_blank" rel="noopener">Descriptive</a> bynames identify people by a characteristic, usually a visible and obvious one — eg. "Little John" for a short person, "Ragnar the Red" for a red-haired person, "Claudia the Blind" or "Aethelred the Unready".</li>
-              <li><a href="https://en.wikipedia.org/wiki/Surname" target="_blank" rel="noopener">Family surnames</a> stay the same as they're inherited — so a "Janet" who is the daughter of "Matthew Smith" is "Janet Smith" even if she isn't literally a smith, and a "Roger" who is the son of "Pierre Paris" is "Roger Paris" even if he's never been to Paris.</li>
-              <li><a href="https://en.wikipedia.org/wiki/Ethnonymic_surname" target="_blank" rel="noopener">Ethnic/national</a> names identify people by their culture of origin — so a Frenchman living in England might be "Louis the Frenchman", or a German living in Portugal might be called "Alfredo Alemao" ("Alfredo German").</li>
-            </ul>
-          </details>
-          <div class="choice-row">
-            <label class="pill"><input type="radio" name="bynameSenaAllowed-byn2" value="yes"> Yes</label>
-            <label class="pill"><input type="radio" name="bynameSenaAllowed-byn2" value="no"> No / not sure</label>
+          <div class="field" id="patternEvidenceWrap" hidden>
+            <label for="patternEvidence">Evidence: </label>
+            <textarea id="patternEvidence" rows="3"></textarea>
           </div>
         </div>
       </div>
@@ -713,6 +406,7 @@ This webpage generates a correctly-filled-out copy of your kingdom's official in
     <div>
       <button type="button" id="generateBtn">Generate &amp; download filled PDF</button>
       <button type="button" id="resetBtn">Reset form</button>
+      <!-- DRAFT --><button type="button" id="backBtn" onclick="location.href='../'">Back to the submissions walkthrough</button>
       <div class="status" id="status"></div>
     </div>
   </div>
@@ -1162,10 +856,13 @@ function updateNotSureSearch() {
 
 function readFields(blockEl) {
   const get = cls => blockEl.querySelector(`.${cls}`)?.value.trim() || '';
+  // A citation typed as free text replaces the questions: nothing is read from them.
+  if (blockEl.querySelector('input[value="free"]')?.checked) {
+    return { name: get('f-name'), gender: '', culture: '', date: '', title: '', author: '', url: '', freeCite: get('f-freecite') };
+  }
   return {
     name: get('f-name'), gender: get('f-gender'), culture: get('f-culture'),
-    date: get('f-date'), title: get('f-title'), author: get('f-author'), url: get('f-url'),
-    freeCite: blockEl.querySelector('.use-free-citation')?.checked ? get('f-freecite') : ''
+    date: get('f-date'), title: get('f-title'), author: get('f-author'), url: get('f-url'), freeCite: ''
   };
 }
 
@@ -1181,7 +878,8 @@ function nameSentence(kind, data) {
   // Some sources aren't a titled, authored web page — a free-text citation replaces
   // the structured "in the source X by Y" clause entirely.
   if (data.freeCite) {
-    return `${s}. Source: ${data.freeCite}`.replace(/\.?$/, '.');
+    const cite = data.freeCite.includes(data.name) ? data.freeCite : `${data.name}: ${data.freeCite}`;
+    return cite.replace(/\.?$/, '.');
   }
 
   let titleAuthor = '';
@@ -1258,49 +956,151 @@ function buildAppealOrChangeSentence() {
   return '';
 }
 
-const gn1Block = document.getElementById('gn1Block');
-const gn2Block = document.getElementById('gn2Block');
-const addAnotherGivenName = document.getElementById('addAnotherGivenName');
-const multiGivenNamesWrap = document.getElementById('multiGivenNamesWrap');
-const multiGivenNamesLabel = document.getElementById('multiGivenNamesLabel');
+// --- The name's elements: given names and bynames ---
+// One block of questions per element, made by blockHtml(): gn1 is the first given name,
+// gn2 the second..., byn1 the first byname... "Add another given name" / "Add another
+// byname" under a block adds one more after it; unticking it removes the ones after it.
+// Each block starts with the name and a choice between the structured questions and a
+// citation typed as free text, so someone with a citation ready skips the questions.
+const ORDINAL_WORDS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+function blockLabel(kind, n) {
+  const base = kind === 'gn' ? 'given name' : 'byname';
+  return n === 1 ? capitalize(base) : `${ORDINAL_WORDS[n] || n + 'th'} ${base}`;
+}
 
-const bynameBlocks = [
-  { id: 'byn1', block: document.getElementById('byn1Block'), senaWrap: document.getElementById('bynameSenaWrap-byn1'), senaLabel: document.getElementById('bynameSenaLabel-byn1') },
-  { id: 'byn2', block: document.getElementById('byn2Block'), senaWrap: document.getElementById('bynameSenaWrap-byn2'), senaLabel: document.getElementById('bynameSenaLabel-byn2') }
-];
-const addAnotherByname = document.getElementById('addAnotherByname');
+function blockHtml(kind, n) {
+  const key = kind + n, isGn = kind === 'gn', first = key === 'gn1';
+  const addId = (isGn ? 'addAnotherGivenName' : 'addAnotherByname') + (n === 1 ? '' : n);
+  const culture = first ? `
+          <div class="field">
+            <label>Language or culture</label>
+            <input type="text" class="f-culture" placeholder="e.g. French, Arabic">
+          </div>` : `
+          <div class="field">
+            <label>Language or culture</label>
+            <input type="text" class="f-culture" readonly>
+            <select class="f-culture-choice" hidden></select>
+            <p class="culture-constrained-note" hidden></p>
+            <label class="pill different-culture-pill" style="width:fit-content; margin-top:6px;">
+              <input type="checkbox" class="use-different-culture">
+              Use a different language or culture
+            </label>
+          </div>
+          <div class="field culture-mix-wrap" id="cultureMixWrap-${key}" hidden>
+            <label id="cultureMixLabel-${key}"></label>
+            <div class="choice-row">
+              <label class="pill"><input type="radio" name="cultureMixAllowed-${key}" value="yes"> Yes</label>
+              <label class="pill"><input type="radio" name="cultureMixAllowed-${key}" value="no"> No / not sure</label>
+            </div>
+          </div>`;
+  const type = isGn ? '' : `
+          <div class="field">
+            <label>Type</label>
+            <select class="byn-type">
+              <option value="">— not specified —</option>
+              <option value="locative">Locative</option>
+              <option value="occupational">Occupational</option>
+              <option value="patronymic">Patronymic</option>
+              <option value="metronymic">Metronymic</option>
+              <option value="descriptive">Descriptive</option>
+              <option value="family surname">Family surname</option>
+              <option value="ethnic">Ethnic/national</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field byn-type-other-wrap" hidden>
+            <label>Specify byname type</label>
+            <input type="text" class="byn-type-other">
+          </div>`;
+  const [titleLabel, authorLabel, urlLabel] = first
+    ? ['Title of source, eg. "The History of Greek Names" or "A Collection Of Byzantine Names From Tax Records"',
+       'Author of source (the name of the writer of the article/book)', 'Source URL']
+    : ['Title of source', 'Author of source', `Source for ${isGn ? 'given name' : 'byname'} — URL`];
+  return `
+      <div class="name-element">
+        <fieldset id="${key}Block"${isGn ? '' : ' style="margin-top:14px;"'}>
+          <legend>${blockLabel(kind, n)}</legend>
+          <div class="field">
+            <label>${isGn ? 'Given name' : 'Byname'}</label>
+            <input type="text" class="f-name">
+          </div>
+          <div class="field choice-row">
+            <label class="pill"><input type="radio" name="citeMode-${key}" value="structured" checked> Help me structure my citation</label>
+            <label class="pill"><input type="radio" name="citeMode-${key}" value="free"> Enter citation as free text</label>
+          </div>${type}
+          <div class="structured-citation">
+          <div class="field">
+            <label>Gender</label>
+            <select class="f-gender">
+              <option value="">— not specified —</option>
+              <option value="masculine">Masculine</option>
+              <option value="feminine">Feminine</option>
+              <option value="neutral">Neutral</option>
+            </select>
+            <p class="gender-note" hidden>Note: this is the gender of the name, not your gender. The College of Heralds does not require that your persona's gender match your own gender. However, the persona must have a plausible name for a historical person, so you can only mix differently-gendered elements in the same name if your name comes from a culture that historically did so.</p>
+            <p class="gender-warning" hidden>If you are mixing masculine and feminine elements in the same name, your name may have grammar issues, depending on the language. Make sure this name comes from a culture which historically might have combined these elements.</p>
+          </div>${culture}
+          <div class="field">
+            <label>Date in source</label>
+            <input type="text" class="f-date" placeholder="e.g. 1250">
+            <p class="date-warning" hidden></p>
+          </div>
+          <div class="field cite-note" hidden>
+            <p>We need to fully cite each source that you used. For example, if you used an article called "1001 Cool Medieval Arabic Names" by Herald McHeraldface that you found on cool-SCA-name-articles dot com, you need to put "1001 Cool Medieval Arabic Names" as the source title, Herald McHeraldface as the source author, and cool-SCA-name-articles dot com as the source URL.</p>
+          </div>
+          <div class="field">
+            <label>${titleLabel}</label>
+            <input type="text" class="f-title">
+          </div>
+          <div class="field">
+            <label>${authorLabel}</label>
+            <input type="text" class="f-author">
+          </div>
+          <div class="field">
+            <label>${urlLabel}</label>
+            <input type="text" class="f-url">
+            <p class="source-fetch-hint" hidden></p>
+          </div>
+          </div>
+          <div class="field free-citation-wrap" hidden>
+            <label>Citation</label>
+            <textarea class="f-freecite" rows="2"></textarea>
+          </div>
+        </fieldset>
+        <div class="field full">
+          <label class="pill" style="width:fit-content;">
+            <input type="checkbox" class="add-another" id="${addId}">
+            Add another ${isGn ? 'given name' : 'byname'}
+          </label>
+        </div>
+      </div>`;
+}
 
-[gn1Block, gn2Block, bynameBlocks[0].block, bynameBlocks[1].block].forEach(block => {
-  block.querySelector('.f-url').addEventListener('change', () => tryAutofillSource(block));
-});
+const nameBlocks = { gn: [], byn: [] };
+const blockContainer = kind => document.getElementById(kind === 'gn' ? 'givenNameBlocks' : 'bynameBlocks');
+const allBlocks = () => [...nameBlocks.gn, ...nameBlocks.byn];
+// The blocks whose culture follows the first given name's, in a fixed priority order
+// (see updateCultureConstraints).
+const dependentBlocks = () => allBlocks().slice(1);
+const blockOf = el => allBlocks().find(b => b.wrap.contains(el));
+const isFree = b => b.block.querySelector('input[value="free"]').checked;
 
-// Dependent culture blocks, in a fixed priority order: whichever of these first sets
-// a different culture "owns" that alternate culture; later ones get constrained to
-// choosing between the base culture and that one, since SENA only allows mixing two.
-const dependentCultureBlocks = [
-  { key: 'gn2', block: gn2Block },
-  { key: 'byn1', block: bynameBlocks[0].block },
-  { key: 'byn2', block: bynameBlocks[1].block }
-];
-
-addAnotherGivenName.addEventListener('change', () => {
-  gn2Block.hidden = !addAnotherGivenName.checked;
-  multiGivenNamesWrap.hidden = !addAnotherGivenName.checked;
-  if (!addAnotherGivenName.checked) {
-    gn2Block.querySelectorAll('input, select').forEach(el => { if (el.type !== 'checkbox') el.value = ''; else el.checked = false; });
-    document.querySelectorAll('input[name="multiGivenNamesAllowed"]').forEach(r => r.checked = false);
-  }
-});
-
-addAnotherByname.addEventListener('change', () => {
-  const byn2 = bynameBlocks[1];
-  byn2.block.hidden = !addAnotherByname.checked;
-  byn2.senaWrap.hidden = !addAnotherByname.checked;
-  if (!addAnotherByname.checked) {
-    byn2.block.querySelectorAll('input, select').forEach(el => { if (el.type !== 'checkbox') el.value = ''; else el.checked = false; });
-    document.querySelectorAll(`input[name="bynameSenaAllowed-${byn2.id}"]`).forEach(r => r.checked = false);
-  }
-});
+function addNameBlock(kind) {
+  const n = nameBlocks[kind].length + 1;
+  const container = blockContainer(kind);
+  container.insertAdjacentHTML('beforeend', blockHtml(kind, n));
+  const wrap = container.lastElementChild;
+  const b = { key: kind + n, kind, n, wrap, block: wrap.querySelector('fieldset') };
+  nameBlocks[kind].push(b);
+  if (b.key !== 'gn1') { syncCulture(b); updateMixLabel(b); updateCultureConstraints(); }
+  return b;
+}
+function removeNameBlocksAfter(kind, n) {
+  while (nameBlocks[kind].length > n) nameBlocks[kind].pop().wrap.remove();
+  const last = nameBlocks[kind][n - 1];
+  if (last) last.wrap.querySelector('.add-another').checked = false;
+  updateCultureConstraints();
+}
 
 function currentBynameType(blockEl) {
   const select = blockEl.querySelector('.byn-type');
@@ -1309,69 +1109,63 @@ function currentBynameType(blockEl) {
   return val === 'other' ? blockEl.querySelector('.byn-type-other').value.trim() : val;
 }
 
-bynameBlocks.forEach(({ block }) => {
-  const select = block.querySelector('.byn-type');
-  const otherWrap = block.querySelector('.byn-type-other-wrap');
-  select.addEventListener('change', () => {
-    otherWrap.hidden = select.value !== 'other';
-    if (select.value !== 'other') block.querySelector('.byn-type-other').value = '';
-  });
-});
+// Culture lock: every block after the first given name has its culture follow gn1's,
+// unless the user explicitly opts into a different one, in which case we ask about
+// SENA Appendix C. SENA only allows mixing two cultures total, so once a second culture
+// is established by one block, any other block wanting a different culture must pick
+// between those two. (If the first given name's citation is typed as free text, there
+// is no culture to follow, and each block's is typed in.)
+const gn1Culture = () => isFree(nameBlocks.gn[0]) ? '' : nameBlocks.gn[0].block.querySelector('.f-culture').value.trim();
 
-// Culture lock: gn2 / byn1 / byn2's culture field mirrors gn1's culture unless the
-// user explicitly opts into a different one, in which case we ask about SENA Appendix C.
-// SENA only allows mixing two cultures total, so once a second culture is established by
-// one block, any other block wanting a different culture must pick between those two.
-function wireCultureLock(blockKey, blockEl) {
-  const cultureInput = blockEl.querySelector('.f-culture');
-  const choiceSelect = blockEl.querySelector('.f-culture-choice');
-  const toggle = blockEl.querySelector('.use-different-culture');
-  const mixWrap = document.getElementById(`cultureMixWrap-${blockKey}`);
-  const mixLabel = document.getElementById(`cultureMixLabel-${blockKey}`);
-  const gn1Culture = () => gn1Block.querySelector('.f-culture').value.trim();
-
-  function syncFromGn1() {
-    if (!toggle.checked) {
-      cultureInput.value = gn1Culture();
-      cultureInput.placeholder = gn1Culture() ? '' : "Fill in the given name's culture first";
+function syncCulture(b) {
+  const input = b.block.querySelector('.f-culture');
+  const toggle = b.block.querySelector('.use-different-culture');
+  const gn1Free = isFree(nameBlocks.gn[0]);
+  b.block.querySelector('.different-culture-pill').hidden = gn1Free;
+  if (gn1Free) {
+    if (toggle.checked) {
+      toggle.checked = false;
+      document.getElementById(`cultureMixWrap-${b.key}`).hidden = true;
+      document.querySelectorAll(`input[name="cultureMixAllowed-${b.key}"]`).forEach(r => r.checked = false);
     }
+    b.block.querySelector('.f-culture-choice').hidden = true;
+    input.readOnly = false;
+    input.placeholder = '';
+    return;
   }
-  function updateMixLabel() {
-    const c1 = gn1Culture() || 'the first given name\'s culture';
-    const c2 = cultureInput.value.trim() || 'this culture';
-    mixLabel.innerHTML = `Is mixing ${c1} and ${c2} allowed as per ${SENA_C_LINK}?`;
+  if (!toggle.checked) {
+    input.readOnly = true;
+    input.value = gn1Culture();
+    input.placeholder = gn1Culture() ? '' : "Fill in the given name's culture first";
   }
-
-  toggle.addEventListener('change', () => {
-    mixWrap.hidden = !toggle.checked;
-    if (!toggle.checked) {
-      choiceSelect.hidden = true;
-      syncFromGn1();
-      document.querySelectorAll(`input[name="cultureMixAllowed-${blockKey}"]`).forEach(r => r.checked = false);
-    }
-    updateMixLabel();
-    updateCultureConstraints();
-  });
-  cultureInput.addEventListener('input', updateMixLabel);
-  choiceSelect.addEventListener('change', () => {
-    cultureInput.value = choiceSelect.value;
-    updateMixLabel();
-  });
-  gn1Block.querySelector('.f-culture').addEventListener('input', () => { syncFromGn1(); updateMixLabel(); updateCultureConstraints(); });
-
-  syncFromGn1();
-  updateMixLabel();
 }
-dependentCultureBlocks.forEach(({ key, block }) => wireCultureLock(key, block));
+function updateMixLabel(b) {
+  const label = document.getElementById(`cultureMixLabel-${b.key}`);
+  const c1 = gn1Culture() || 'the first given name\'s culture';
+  const c2 = b.block.querySelector('.f-culture').value.trim() || 'this culture';
+  label.innerHTML = `Is mixing ${c1} and ${c2} allowed as per ${SENA_C_LINK}?`;
+}
+function differentCultureChanged(b) {
+  const toggle = b.block.querySelector('.use-different-culture');
+  document.getElementById(`cultureMixWrap-${b.key}`).hidden = !toggle.checked;
+  if (!toggle.checked) {
+    b.block.querySelector('.f-culture-choice').hidden = true;
+    document.querySelectorAll(`input[name="cultureMixAllowed-${b.key}"]`).forEach(r => r.checked = false);
+  }
+  syncCulture(b);
+  updateMixLabel(b);
+  updateCultureConstraints();
+}
 
 // Enforce "at most 2 cultures total": whichever dependent block first sets a distinct
 // alternate culture defines it freely; any other block wanting to differ from the base
 // culture must then choose between the base culture and that established alternate.
 function updateCultureConstraints() {
-  const cultureA = gn1Block.querySelector('.f-culture').value.trim();
+  if (!nameBlocks.gn.length) return;
+  const cultureA = gn1Culture();
   let cultureB = '';
   let definingKey = '';
-  for (const { key, block } of dependentCultureBlocks) {
+  for (const { key, block } of dependentBlocks()) {
     const toggle = block.querySelector('.use-different-culture');
     const input = block.querySelector('.f-culture');
     if (toggle.checked && input.value.trim() && input.value.trim() !== cultureA) {
@@ -1381,7 +1175,7 @@ function updateCultureConstraints() {
     }
   }
 
-  dependentCultureBlocks.forEach(({ key, block }) => {
+  dependentBlocks().forEach(({ key, block }) => {
     const toggle = block.querySelector('.use-different-culture');
     const input = block.querySelector('.f-culture');
     const select = block.querySelector('.f-culture-choice');
@@ -1403,35 +1197,135 @@ function updateCultureConstraints() {
   });
 }
 
-function cultureMixSentence(blockKey, blockEl) {
-  const toggle = blockEl.querySelector('.use-different-culture');
-  if (!toggle.checked) return '';
-  const gn1Culture = gn1Block.querySelector('.f-culture').value.trim();
-  const thisCulture = blockEl.querySelector('.f-culture').value.trim();
-  const allowed = document.querySelector(`input[name="cultureMixAllowed-${blockKey}"]:checked`)?.value;
-  if (allowed === 'yes' && gn1Culture && thisCulture && thisCulture !== gn1Culture) {
-    return `${gn1Culture} and ${thisCulture} can be mixed as per SENA Appendix C.`;
+function cultureMixSentence(b) {
+  const toggle = b.block.querySelector('.use-different-culture');
+  if (!toggle || !toggle.checked) return '';
+  const baseCulture = gn1Culture();
+  const thisCulture = b.block.querySelector('.f-culture').value.trim();
+  const allowed = document.querySelector(`input[name="cultureMixAllowed-${b.key}"]:checked`)?.value;
+  if (allowed === 'yes' && baseCulture && thisCulture && thisCulture !== baseCulture) {
+    return `${baseCulture} and ${thisCulture} can be mixed as per SENA Appendix C.`;
   }
   return '';
 }
 
-function updateDynamicLabels() {
-  const gn1Culture = gn1Block.querySelector('.f-culture').value.trim();
-  multiGivenNamesLabel.innerHTML = gn1Culture
-    ? `Are multiple given names allowed in ${gn1Culture} as per ${SENA_A_LINK}?`
-    : `Are multiple given names allowed in this culture as per ${SENA_A_LINK}?`;
+// Structured questions or free text: whichever side is now hidden is cleared, so a
+// stale value can't reach the PDF.
+function citeModeChanged(b) {
+  const free = isFree(b);
+  b.block.querySelector('.structured-citation').hidden = free;
+  b.block.querySelector('.free-citation-wrap').hidden = !free;
+  if (free) {
+    b.block.querySelectorAll('.structured-citation input, .structured-citation select').forEach(el => {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+      else if (!el.readOnly && !el.classList.contains('f-culture-choice')) el.value = '';
+    });
+    if (b.key !== 'gn1') differentCultureChanged(b);
+  } else {
+    b.block.querySelector('.f-freecite').value = '';
+  }
+  if (b.key === 'gn1') dependentBlocks().forEach(d => { syncCulture(d); updateMixLabel(d); });
+  updateCultureConstraints();
+}
 
-  bynameBlocks.forEach(({ block, senaLabel }) => {
-    const bynType = currentBynameType(block);
-    const bynCulture = block.querySelector('.f-culture').value.trim();
-    const typePhrase = bynType ? `a ${bynType} byname` : 'this byname type';
-    const culturePhrase = bynCulture ? ` in ${bynCulture}` : '';
-    senaLabel.innerHTML =
-      `In order to register a name, we need to show not just that the individual names you're using ` +
-      `existed historically, but also that you're using a historical pattern to construct the name. ` +
-      `You can check ${SENA_A_LINK} for a list of the patterns allowed in each culture. ` +
-      `Is ${typePhrase}${culturePhrase} allowed in SENA Appendix A?`;
+const structuredDocsEl = document.getElementById('structuredDocsWrap');
+structuredDocsEl.addEventListener('input', e => {
+  const b = blockOf(e.target);
+  if (!b || !e.target.classList.contains('f-culture')) return;
+  if (b.key === 'gn1') dependentBlocks().forEach(d => { syncCulture(d); updateMixLabel(d); });
+  else updateMixLabel(b);
+  updateCultureConstraints();
+});
+structuredDocsEl.addEventListener('change', e => {
+  const t = e.target, b = blockOf(t);
+  if (!b) return;
+  if (t.classList.contains('add-another')) {
+    if (!t.checked) removeNameBlocksAfter(b.kind, b.n);
+    else if (b === nameBlocks[b.kind][nameBlocks[b.kind].length - 1]) addNameBlock(b.kind);
+  } else if (t.classList.contains('use-different-culture')) {
+    differentCultureChanged(b);
+  } else if (t.classList.contains('f-culture-choice')) {
+    b.block.querySelector('.f-culture').value = t.value;
+    updateMixLabel(b);
+  } else if (t.classList.contains('byn-type')) {
+    b.block.querySelector('.byn-type-other-wrap').hidden = t.value !== 'other';
+    if (t.value !== 'other') b.block.querySelector('.byn-type-other').value = '';
+  } else if (t.classList.contains('f-url')) {
+    tryAutofillSource(b.block);
+  } else if (t.name === `citeMode-${b.key}`) {
+    citeModeChanged(b);
+  }
+});
+
+addNameBlock('gn');
+addNameBlock('byn');
+const gn1Block = nameBlocks.gn[0].block;
+
+// --- The pattern: SENA asks not only that each element existed, but that they are put
+// together in a historical way ("double given name + patronymic byname").
+const patternWrap = document.getElementById('patternWrap');
+// The given names are counted once added; a byname once it has a name or a type (the
+// first byname's block is always there).
+const countedBynames = () => nameBlocks.byn.filter(b => b.n > 1 || b.block.querySelector('.f-name').value.trim() || currentBynameType(b.block));
+function namePattern() {
+  const g = nameBlocks.gn.length;
+  const parts = [{ 1: 'given name', 2: 'double given name', 3: 'triple given name' }[g] || `${g} given names`];
+  countedBynames().forEach(b => parts.push(bynameKindPhrase(currentBynameType(b.block))));
+  return parts.join(' + ');
+}
+// The name's language(s), as typed in its blocks.
+const nameCultures = () => [...new Set(allBlocks().map(b => readFields(b.block).culture).filter(Boolean))].join(' and ');
+
+function updateDynamicLabels() {
+  const pattern = namePattern();
+  const cultures = nameCultures();
+  patternWrap.hidden = nameBlocks.gn.length === 1 && !countedBynames().length;
+  document.getElementById('patternLabel').innerHTML =
+    `In order to register a name, we need to show not just that the individual names you're using ` +
+    `existed historically, but also that you're using a historical pattern to construct the name. ` +
+    `You can check ${SENA_A_LINK} for a list of the patterns that don't require further evidence. ` +
+    `Is ${pattern} allowed${cultures ? ' in ' + cultures : ''}?`;
+  document.getElementById('patternEvidenceWrap').hidden =
+    document.querySelector('input[name="patternAllowed"]:checked')?.value !== 'evidence';
+
+  // Three or more given names (or bynames) only where that culture is shown to use them.
+  const many = (id, count, words) => {
+    const el = document.getElementById(id);
+    el.hidden = count < 3;
+    el.innerHTML = count < 3 ? '' :
+      `In order to have ${count} ${words}, this must be a documented pattern for this language/culture. See ${SENA_A_LINK}`;
+  };
+  many('manyGivenNamesWarning', nameBlocks.gn.length, 'given names');
+  many('manyBynamesWarning', nameBlocks.byn.length, 'bynames');
+
+  // The notes about gender and about citing sources, once: in the first block whose
+  // questions are showing.
+  const firstStructured = allBlocks().find(b => !isFree(b));
+  allBlocks().forEach(b => {
+    b.block.querySelector('.gender-note').hidden = b !== firstStructured;
+    b.block.querySelector('.cite-note').hidden = b !== firstStructured;
   });
+
+  // Masculine and feminine elements in one name: warned under each element that
+  // differs from one before it.
+  const seen = new Set();
+  allBlocks().forEach(b => {
+    const gender = isFree(b) ? '' : b.block.querySelector('.f-gender').value;
+    const opposite = { masculine: 'feminine', feminine: 'masculine' }[gender];
+    b.block.querySelector('.gender-warning').hidden = !(opposite && seen.has(opposite));
+    if (gender) seen.add(gender);
+  });
+}
+
+function patternSentence() {
+  if (patternWrap.hidden) return '';
+  const pattern = namePattern();
+  const inCultures = nameCultures() ? ` in ${nameCultures()}` : '';
+  const answer = document.querySelector('input[name="patternAllowed"]:checked')?.value;
+  if (answer === 'yes') return `${capitalize(pattern)} is allowed${inCultures} per SENA Appendix A.`;
+  const evidence = document.getElementById('patternEvidence').value.trim();
+  if (answer === 'evidence' && evidence) return `As evidence for the pattern of ${pattern}${inCultures}, we present: ${evidence}`;
+  return '';
 }
 
 // --- Date compatibility: SENA requires name elements documented within 500 years of
@@ -1487,39 +1381,25 @@ function parseHistoricalDate(raw) {
   return null;
 }
 
-const BLOCK_LABELS = { gn1: 'Given name', gn2: 'Second given name', byn1: 'Byname', byn2: 'Second byname' };
 const DATE_CUTOFF = 1650;
 
-function getBlockByKey(key) {
-  if (key === 'gn1') return gn1Block;
-  if (key === 'gn2') return gn2Block;
-  if (key === 'byn1') return bynameBlocks[0].block;
-  return bynameBlocks[1].block;
-}
-
 function activeDateEntries() {
-  const keys = ['gn1'];
-  if (addAnotherGivenName.checked) keys.push('gn2');
-  keys.push('byn1');
-  if (addAnotherByname.checked) keys.push('byn2');
-  return keys
-    .map(key => {
-      const block = getBlockByKey(key);
-      const dateRaw = block.querySelector('.f-date').value.trim();
+  return allBlocks()
+    .map(({ kind, n, block }) => {
+      const dateRaw = readFields(block).date;
       return {
-        key, block,
+        block, label: blockLabel(kind, n),
         name: block.querySelector('.f-name').value.trim(),
         dateRaw,
         parsed: parseHistoricalDate(dateRaw),
-        culture: block.querySelector('.f-culture').value.trim()
+        culture: readFields(block).culture
       };
     })
     .filter(e => e.name || e.dateRaw);
 }
 
 function updateDateValidation() {
-  ['gn1', 'gn2', 'byn1', 'byn2'].forEach(key => {
-    const block = getBlockByKey(key);
+  allBlocks().forEach(({ block }) => {
     block.querySelector('.f-date').classList.remove('field-error');
     const msgEl = block.querySelector('.date-warning');
     msgEl.hidden = true;
@@ -1534,7 +1414,7 @@ function updateDateValidation() {
 
   dated.forEach(entry => {
     const msgEl = entry.block.querySelector('.date-warning');
-    const label = BLOCK_LABELS[entry.key];
+    const label = entry.label;
     const isRanged = entry.parsed.lo !== entry.parsed.hi;
     const others = dated.filter(e => e !== entry);
 
@@ -1549,7 +1429,7 @@ function updateDateValidation() {
         hi = Math.min(hi, other.parsed.hi + threshold);
       });
       otherDesc = others.length === 1
-        ? `a ${BLOCK_LABELS[others[0].key].toLowerCase()} dated ${others[0].parsed.label}`
+        ? `a ${others[0].label.toLowerCase()} dated ${others[0].parsed.label}`
         : 'the other name elements';
     } else {
       lo = entry.parsed.lo - 500;
@@ -1601,20 +1481,7 @@ function updateDocumentationMode() {
 // box on the form it goes in.)
 function submittedName() {
   if (getEffectiveNameType() === 'Household') return document.getElementById('nameSubmitted').value.trim();
-  const parts = [];
-  const gn1name = gn1Block.querySelector('.f-name').value.trim();
-  if (gn1name) parts.push(gn1name);
-  if (addAnotherGivenName.checked) {
-    const gn2name = gn2Block.querySelector('.f-name').value.trim();
-    if (gn2name) parts.push(gn2name);
-  }
-  const byn1name = bynameBlocks[0].block.querySelector('.f-name').value.trim();
-  if (byn1name) parts.push(byn1name);
-  if (addAnotherByname.checked) {
-    const byn2name = bynameBlocks[1].block.querySelector('.f-name').value.trim();
-    if (byn2name) parts.push(byn2name);
-  }
-  return parts.join(' ');
+  return allBlocks().map(b => b.block.querySelector('.f-name').value.trim()).filter(Boolean).join(' ');
 }
 
 function updateSubmittedNameConfirm() {
@@ -1642,41 +1509,25 @@ function regenerateDocNotes() {
   }
 
   const givenNameSentences = [];
-  const gn1 = readFields(gn1Block);
-  const gn1Sentence = nameSentence('given name', gn1);
-  if (gn1Sentence) givenNameSentences.push(gn1Sentence);
-
-  if (addAnotherGivenName.checked) {
-    const gn2 = readFields(gn2Block);
-    const gn2Sentence = nameSentence('given name', gn2);
-    if (gn2Sentence) givenNameSentences.push(gn2Sentence);
-
-    const multiAllowed = document.querySelector('input[name="multiGivenNamesAllowed"]:checked')?.value;
-    if (multiAllowed === 'yes' && gn1.culture) {
-      givenNameSentences.push(`Multiple given names are allowed in ${gn1.culture} per SENA Appendix A.`);
-    }
-    const mix = cultureMixSentence('gn2', gn2Block);
+  nameBlocks.gn.forEach(b => {
+    const sentence = nameSentence('given name', readFields(b.block));
+    if (sentence) givenNameSentences.push(sentence);
+    const mix = cultureMixSentence(b);
     if (mix) givenNameSentences.push(mix);
-  }
+  });
   if (givenNameSentences.length) paragraphs.push(givenNameSentences.join(' '));
 
   const bynameSentences = [];
-  bynameBlocks.forEach(({ id, block }) => {
-    if (id === 'byn2' && !addAnotherByname.checked) return;
-    const byn = readFields(block);
-    const bynType = currentBynameType(block);
-    const bynKind = bynameKindPhrase(bynType);
-    const bynSentence = nameSentence(bynKind, byn);
-    if (bynSentence) bynameSentences.push(bynSentence);
-
-    const senaAllowed = document.querySelector(`input[name="bynameSenaAllowed-${id}"]:checked`)?.value;
-    if (byn.name && bynType && byn.culture && senaAllowed === 'yes') {
-      bynameSentences.push(`${bynameTypePluralPhrase(bynType)} are allowed in ${byn.culture} per SENA Appendix A.`);
-    }
-    const mix = cultureMixSentence(id, block);
+  nameBlocks.byn.forEach(b => {
+    const sentence = nameSentence(bynameKindPhrase(currentBynameType(b.block)), readFields(b.block));
+    if (sentence) bynameSentences.push(sentence);
+    const mix = cultureMixSentence(b);
     if (mix) bynameSentences.push(mix);
   });
   if (bynameSentences.length) paragraphs.push(bynameSentences.join(' '));
+
+  const pattern = patternSentence();
+  if (pattern) paragraphs.push(pattern);
 
   const extra = document.getElementById('extraNotes').value.trim();
   if (extra) paragraphs.push(extra);
@@ -1712,25 +1563,6 @@ function updatePriorityWarning() {
 }
 updatePriorityWarning();
 
-// Swap between structured citation fields and a single free-text citation.
-document.querySelectorAll('.use-free-citation').forEach(toggle => {
-  const block = toggle.closest('fieldset');
-  const structured = block.querySelector('.structured-citation');
-  const freeWrap = block.querySelector('.free-citation-wrap');
-  toggle.addEventListener('change', () => {
-    structured.hidden = toggle.checked;
-    freeWrap.hidden = !toggle.checked;
-    // Clear whichever side is now hidden, so a stale value can't reach the PDF.
-    if (toggle.checked) {
-      ['f-title','f-author','f-url'].forEach(c => { const el = block.querySelector('.' + c); if (el) el.value = ''; });
-    } else {
-      const fc = block.querySelector('.f-freecite');
-      if (fc) fc.value = '';
-    }
-    regenerateDocNotes();
-  });
-});
-
 document.getElementById('resetBtn').addEventListener('click', () => {
   if (!confirm('Reset the whole form? Everything you\'ve entered will be cleared.')) return;
   document.getElementById('nameForm').reset();
@@ -1742,10 +1574,8 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   holdingNamePreferenceWrap.hidden = true;
   acceptFollowingWrap.hidden = true;
   preferenceDetailWrap.hidden = true;
-  gn2Block.hidden = true;
-  multiGivenNamesWrap.hidden = true;
-  bynameBlocks[1].block.hidden = true;
-  bynameBlocks[1].senaWrap.hidden = true;
+  removeNameBlocksAfter('gn', 1);
+  removeNameBlocksAfter('byn', 1);
   document.querySelectorAll('.byn-type-other-wrap').forEach(el => el.hidden = true);
   document.querySelectorAll('.culture-mix-wrap').forEach(el => el.hidden = true);
   document.querySelectorAll('.use-different-culture').forEach(el => el.checked = false);
@@ -1759,15 +1589,14 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   restrictActionTypeOptions(false);
   document.getElementById('nameTypeIntro').hidden = true;
   applyNameTypeLabels(NAME_TYPE_LABELS.default);
-  [gn2Block, ...bynameBlocks.map(b => b.block)].forEach(block => {
-    const cultureInput = block.querySelector('.f-culture');
-    cultureInput.readOnly = true;
-    cultureInput.value = '';
+  document.getElementById('patternEvidenceWrap').hidden = true;
+  allBlocks().forEach(b => {
+    if (b.key !== 'gn1') syncCulture(b);
+    b.block.querySelector('.f-culture').value = '';
   });
   streamlinedSubmission = null;
   updateDocumentationMode();
   document.querySelectorAll('.byname-explainer').forEach(d => d.open = false);
-  document.querySelectorAll('.use-free-citation').forEach(t => { t.checked = false; });
   document.querySelectorAll('.structured-citation').forEach(el => { el.hidden = false; });
   document.querySelectorAll('.free-citation-wrap').forEach(el => { el.hidden = true; });
   updatePriorityWarning();
@@ -1836,7 +1665,7 @@ function keepForm() {
   if (restoring) return;
   const kept = {};
   keptBoxes().forEach(el => {
-    if (el.type === 'radio') { if (el.checked) kept[boxKey(el)] = el.value; }
+    if (el.type === 'radio') { if (el.checked && !el.defaultChecked) kept[boxKey(el)] = el.value; }
     else if (el.type === 'checkbox') { if (el.checked) kept[boxKey(el)] = true; }
     else if (el.value) kept[boxKey(el)] = el.value;
   });
@@ -1860,7 +1689,10 @@ function restoreForm() {
   if (!kept) return;
   restoring = true;
   try {
-    keptBoxes().forEach(el => {
+    const done = new Set();
+    let todo;
+    while ((todo = keptBoxes().filter(el => !done.has(el))).length) todo.forEach(el => {
+      done.add(el);
       const key = boxKey(el);
       if (el.type === 'radio') {
         if (kept[key] === el.value && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -1889,7 +1721,7 @@ nameForm.addEventListener('change', keepForm);
      against a local Shieldpainter: ?shieldpainter=http://localhost:8768/ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script type="module">
-import { nameFormDoc } from '../namefill.js';
+import { nameFormDoc, fileNamePart } from '../namefill.js';
 
 const params = new URLSearchParams(location.search);
 const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/').replace(/\/?$/, '/');
@@ -1924,7 +1756,7 @@ function getMissingFieldWarnings() {
   if (nameType === 'Household') {
     if (!document.getElementById('householdNotes').value.trim()) missing.push('Household name documentation notes');
   } else if (nameType) {
-    if (!gn1Block.querySelector('.f-name').value.trim()) missing.push('Given name');
+    if (!nameBlocks.gn[0].block.querySelector('.f-name').value.trim()) missing.push('Given name');
   }
   if (document.querySelector('.f-date.field-error')) {
     missing.push('the date conflict(s) flagged in red above');
@@ -1951,9 +1783,10 @@ generateBtn.addEventListener('click', async () => {
     const outBytes = await filledPdfBytes();
     const url = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
     const a = document.createElement('a');
-    const name = collectAnswers().name.replace(/[^a-z0-9]+/gi, '_');
+    // Named for the name being submitted: alys_smyth_name_form.pdf
+    const name = fileNamePart(collectAnswers().name);
     a.href = url;
-    a.download = (name ? `${name}_` : '') + `${k.id}_name_submission.pdf`;
+    a.download = (name ? `${name}_` : '') + 'name_form.pdf';
     document.body.appendChild(a);
     a.click();
     a.remove();

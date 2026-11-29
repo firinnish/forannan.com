@@ -174,3 +174,13 @@ export async function nameFormDoc(shieldpainter, kingdom, answers, details) {
   if (answers || details) await drawFields(doc);
   return doc;
 }
+
+// A name made safe for a file name: "Řehoř z Brna" -> "rehor_z_brna" (the
+// submissions herald sees at a glance whose forms these are).
+const SPECIAL_LETTERS = { æ: 'ae', œ: 'oe', ø: 'o', ð: 'd', þ: 'th', ß: 'ss', ł: 'l', đ: 'd', ı: 'i' };
+export function fileNamePart(text) {
+  return (text || '').toLowerCase()
+    .replace(/[æœøðþßłđı]/g, ch => SPECIAL_LETTERS[ch])
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}

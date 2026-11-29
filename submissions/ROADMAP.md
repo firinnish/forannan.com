@@ -84,6 +84,17 @@ once, and get the forms filled in for their kingdom.
   name form's fields are renamed " (name form)" so that a PDF reader does not
   treat them as the device form's fields of the same name. Both stay fillable.
   A primary name sent with a device ticks "submitted with this device".
+- The downloads are named for whose they are, so the submissions herald can
+  tell: `alys_smyth_name_form.pdf`, `alys_smyth_device_form.pdf`,
+  `alys_smyth_name_and_device_forms.pdf` (the Society Name, else the name being
+  submitted; with neither, the device's first charge: `lion_device_form.pdf`).
+- The Name Form Tool (November 2026): a free-text citation can be chosen right
+  under each name, skipping its questions; any number of given names and
+  bynames (three or more with a warning); one question for the whole pattern
+  ("Is double given name + patronymic byname allowed in English?"), with "I
+  have evidence" adding the evidence to the documentation; the gender note and
+  a warning for masculine and feminine elements in one name; a button back to
+  the walkthrough.
 
 ## Next
 
@@ -96,14 +107,13 @@ once, and get the forms filled in for their kingdom.
    the old name with permission to conflict is already answered in the Name
    Form Tool (`change: 'RetainWithPermission'`): the letter for it must be
    added then, without asking again.
-3. **One PDF to send**, named for the submitter.
-4. **Where to send it.** For the chosen kingdom: where and how to send the PDF
+3. **Where to send it.** For the chosen kingdom: where and how to send the PDF
    and any payment, from the kingdom's own pages (official sources only).
    The Form Filler's "What are the next steps?" is Atlantia's version, for the
    maintainer to rewrite per kingdom.
-5. **Badges**, once Shieldpainter can draw them off the shield shape
+4. **Badges**, once Shieldpainter can draw them off the shield shape
    (Shieldpainter's ROADMAP.md, items 17 and 18).
-6. **Branch lists** for kingdoms other than Atlantia, if wanted (official
+5. **Branch lists** for kingdoms other than Atlantia, if wanted (official
    lists only).
 
 ## Words
