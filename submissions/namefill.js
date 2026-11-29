@@ -7,7 +7,8 @@
 // The filling is the Name Form Filler's (formfiller.forannan.com), for the
 // questions the Name Form Tool asks: name/action type, previous submissions,
 // the documentation and the processing preferences. The submitter's own
-// details (address, consulting herald...) are not asked yet: see ROADMAP.md.
+// details (address, consulting herald...) are asked by the walkthrough and
+// filled in by fillDetails, on the name form and on the device form.
 //
 // `answers` is what the Name Form Tool keeps in the browser (name/index.html,
 // collectAnswers), `doc` a pdf-lib PDFDocument of the name form.
@@ -88,6 +89,39 @@ export function fillNameForm(doc, answers) {
   return { missing };
 }
 
+// The submitter's details, on the name form or the device form (pdf-lib
+// PDFDocument). The two forms name most of these fields the same; where they
+// differ, each name is tried. `suffixes`: the same fields again under other
+// names (the device form's outline copy has " (outline copy)" on the end).
+// Returns the fields filled in.
+const DETAIL_FIELDS = {
+  societyName: ['Society Name'],
+  modernName: ['Modern Name'],
+  address1: ['Address', 'Address 1'],               // name form, device form
+  address2: ['Address Line 2', 'Address 2'],
+  phone: ['Phone Number'],
+  email: ['Email Address'],
+  branch: ['Branch Name'],
+  date: ['Date Submitted'],
+  herald: ['Consulting Herald'],
+  heraldContact: ['Heralds EmailPhone', 'Herald E-mail'],
+};
+export function fillDetails(doc, details, suffixes = ['']) {
+  const form = doc.getForm();
+  const filled = [];
+  for (const [key, names] of Object.entries(DETAIL_FIELDS)) {
+    const value = details && details[key];
+    if (!value) continue;
+    for (const name of names) for (const suffix of suffixes) {
+      let box = null;
+      try { box = form.getTextField(name + suffix); } catch (e) { continue; }   // (not on this form)
+      box.setText(value);
+      filled.push(box);
+    }
+  }
+  return filled;
+}
+
 // Draw what was filled in. The standard font covers Latin-1 (á, ó, ü) but not
 // Latin Extended (ř, ě, ł), which SCA names often use: then a Unicode font is
 // fetched (once per visit) and used instead (as the Name Form Filler does).
@@ -110,28 +144,33 @@ function loadUnicodeFont() {
   unicodeFont.catch(() => { unicodeFont = null; });   // (try again next time)
   return unicodeFont;
 }
-export async function drawFields(doc) {
+// `fields`: only these (for a PDF where redrawing every field fails, such as
+// the device form with its outline copy); otherwise all of them.
+const cannotEncode = err => /cannot encode/i.test(err && err.message || '');
+export async function drawFields(doc, fields) {
   const form = doc.getForm();
-  try { form.updateFieldAppearances(); return; }
-  catch (err) { if (!/cannot encode/i.test(err && err.message || '')) throw err; }
+  const draw = font => (fields ? fields.forEach(f => f.updateAppearances(font)) : form.updateFieldAppearances(font));
+  try { draw(fields ? await doc.embedFont(window.PDFLib.StandardFonts.Helvetica) : undefined); return; }
+  catch (err) { if (!cannotEncode(err)) throw err; }
   const bytes = await loadUnicodeFont();
   doc.registerFontkit(window.fontkit);
-  const font = await doc.embedFont(bytes, { subset: true });
-  form.updateFieldAppearances(font);
+  draw(await doc.embedFont(bytes, { subset: true }));
 }
 
 // The kingdom's name form (kept beside its device form in Shieldpainter's
-// kingdom_forms/), filled in with `answers` if there are any: a pdf-lib
-// PDFDocument, still fillable. `shieldpainter` is Shieldpainter's address,
-// ending in "/". pdf-lib must already be loaded (window.PDFLib).
-export async function nameFormDoc(shieldpainter, kingdom, answers) {
+// kingdom_forms/), filled in with `answers` (from the Name Form Tool) and
+// `details` (fillDetails) if there are any: a pdf-lib PDFDocument, still
+// fillable. `shieldpainter` is Shieldpainter's address, ending in "/". pdf-lib
+// must already be loaded (window.PDFLib).
+export async function nameFormDoc(shieldpainter, kingdom, answers, details) {
   const answer = await fetch(`${shieldpainter}kingdom_forms/${kingdom.id}_name_form.pdf`);
   if (!answer.ok) throw new Error(`no name form for ${kingdom.name}`);
   const doc = await window.PDFLib.PDFDocument.load(await answer.arrayBuffer());
   if (answers) {
     const { missing } = fillNameForm(doc, answers);
     if (missing.length) console.warn(`${kingdom.name}'s name form has no field(s):`, missing);
-    await drawFields(doc);
   }
+  if (details) fillDetails(doc, details);
+  if (answers || details) await drawFields(doc);
   return doc;
 }

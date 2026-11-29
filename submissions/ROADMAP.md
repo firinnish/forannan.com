@@ -1,8 +1,9 @@
 # Heraldry Submissions Tools: roadmap
 
 The walkthrough at https://forannan.com/submissions/ takes someone through a
-whole submission: document a name, design a device in Shieldpainter, enter
-their details once, and get both forms filled in for their kingdom.
+whole submission: say what they are submitting (name, armory or both),
+document the name, design the device in Shieldpainter, enter their details
+once, and get the forms filled in for their kingdom.
 
 ## How the pieces fit (decided November 2026)
 
@@ -26,6 +27,9 @@ their details once, and get both forms filled in for their kingdom.
   - It is on the same site as the walkthrough, so the walkthrough reads those
     answers directly: no link or copying back and forth, and questions such as
     "is this a change? what was the old name?" are asked once.
+  - It also works on its own, for someone who wants only a name form: it
+    previews (on a wide screen) and downloads the chosen kingdom's name form
+    with the name filled in and the details left fillable.
   - The Form Filler (formfiller.forannan.com, its own repository) is
     unchanged and keeps working on its own. The questions now exist twice: a
     fix in one may be wanted in the other.
@@ -51,52 +55,63 @@ their details once, and get both forms filled in for their kingdom.
   20 are Laurel's standard individual name form with exactly the same fields,
   so `namefill.js` fills them all the same way (tested on all 19 with
   primary, household and "other" names, including letters such as ř that need
-  the Unicode font). **Ealdormere's file is the wrong form**: it is the "Name
-  Submission Form for S.C.A. Branches" (a branch's name), not a person's. Its
-  individual name form needs downloading in its place.
+  the Unicode font). Ealdormere's file was at first the form for a branch's
+  name; the maintainer replaced it with the individual one (November 2026),
+  so now all 20 match.
+- **The details, entered once.** The walkthrough asks for the submitter's
+  details at the end (the Form Filler's "Personal information" and
+  "Consulting Herald" sections) and `fillDetails` (namefill.js) puts them on
+  both forms. The device forms name three of the fields differently ("Address
+  1", "Address 2", "Herald E-mail"), so each name is tried. "Your primary SCA
+  name" is asked only when it is not the name being submitted. The local group
+  is the Form Filler's list for Atlantia, and a box to type in for any other
+  kingdom. Ansteorra's device form has no fields, so its details are left to
+  write in by hand.
 
 ## Built
 
 - The walkthrough page, with the maintainer's text.
+- "What would you like to submit?" (name only, armory only, name and armory):
+  only the sections for that show, and only those forms are made.
+- The Name Form Tool, standalone too, and the walkthrough's "Your name"
+  section showing the name documented there (kept up to date if it is changed
+  in another tab).
 - The design arriving from Shieldpainter: drawn, with its blazon.
-- The Name Form Tool, and the walkthrough's "Your name" section showing the
-  name documented there (kept up to date if it is changed in another tab).
-- Choosing a kingdom (remembered), "Download forms" and its "Instructions for
-  submissions" link. Download forms gives one PDF: the kingdom's name form
-  filled in with the name (if one is documented), then the device form filled
-  in (coloured, then outline). The name form's fields are renamed
-  " (name form)" so that a PDF reader does not treat them as the device form's
-  fields of the same name. Both stay fillable, for the details not asked yet.
+- The details, the kingdom (remembered), "Download forms" and its
+  "Instructions for submissions" link. Download forms gives one PDF: the
+  kingdom's name form filled in with the name and details, then the device
+  form filled in with the design and the details (coloured, then outline). The
+  name form's fields are renamed " (name form)" so that a PDF reader does not
+  treat them as the device form's fields of the same name. Both stay fillable.
+  A primary name sent with a device ticks "submitted with this device".
 
 ## Next
 
-1. **Ealdormere's individual name form** in Shieldpainter's `kingdom_forms/`
-   (see above).
-2. **The details, entered once.** At the end of the walkthrough, ask for the
-   submitter's details once and put them on both forms (the device form has
-   the same fields as the name form): Society name (the primary name, for an
-   alternate or household name: for a primary name it is the name itself),
-   modern name, address, phone, email, branch, date, consulting herald and
-   their contact. The Form Filler's "Personal information" and "Consulting
-   Herald" sections are the starting point, but its branch list and branch
-   guessing are Atlantia's: other kingdoms need their own, or a plain box.
-3. **Permission to conflict and heraldic wills.** The Form Filler's "Do you
+1. **The device form's own questions** (action type, resubmission, change),
+   which are not asked yet, and "Name Status" when the name is not sent with
+   the device.
+2. **Permission to conflict and heraldic wills.** The Form Filler's "Do you
    want to complete any other actions?" adds a letter or a will page, signed
-   with the modern name, so it belongs after step 2. A change that keeps the
-   old name with permission to conflict is already answered in the Name
-   Documenter (`change: 'RetainWithPermission'`): the letter for it must be
+   with the modern name, so it belongs after the details. A change that keeps
+   the old name with permission to conflict is already answered in the Name
+   Form Tool (`change: 'RetainWithPermission'`): the letter for it must be
    added then, without asking again.
-4. **One PDF to send**, named for the submitter.
-5. **Where to send it.** For the chosen kingdom: where and how to send the PDF
+3. **One PDF to send**, named for the submitter.
+4. **Where to send it.** For the chosen kingdom: where and how to send the PDF
    and any payment, from the kingdom's own pages (official sources only).
    The Form Filler's "What are the next steps?" is Atlantia's version, for the
    maintainer to rewrite per kingdom.
-6. **Badges**, once Shieldpainter can draw them off the shield shape
+5. **Badges**, once Shieldpainter can draw them off the shield shape
    (Shieldpainter's ROADMAP.md, items 17 and 18).
+6. **Branch lists** for kingdoms other than Atlantia, if wanted (official
+   lists only).
 
 ## Words
 
 The maintainer writes everything shown on these pages. Lines marked DRAFT in
-the walkthrough's TEXT block, and `<!-- DRAFT -->` in the Name Form Tool, are
+the walkthrough's TEXT block, and `<!-- DRAFT -->` in both pages, are
 placeholders to rewrite. The Name Form Tool's FAQ is the Form Filler's,
-copied as it was: some answers still speak of Atlantia.
+copied as it was: some answers still speak of Atlantia. Its intro is the Form
+Filler's with "Atlantia's" made "your kingdom's" (it still mentions Ibis,
+Atlantia's submissions herald). The details' words are the Form Filler's; the
+consulting herald's note had "Atlantian" taken out.
