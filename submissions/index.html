@@ -33,9 +33,11 @@
   button[disabled] { opacity: 0.5; cursor: default; }
   .note { font-size: 0.9rem; color: var(--ink-lt); }
   .field { margin: 0 0 0.9rem; }
-  .field input { font: inherit; width: 100%; padding: 4px 6px; }
+  .field input, .field textarea { font: inherit; width: 100%; padding: 4px 6px; box-sizing: border-box; }
   .field p { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-lt); }
   .choice { display: block; font-weight: 400; margin: 0 0 0.4rem; }
+  .sub { margin: 0 0 10px 26px; }
+  .sub p { font-size: 0.85em; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -95,6 +97,42 @@
 
   <!-- The design brought back from Shieldpainter. -->
   <section id="designSection" data-for="armory" aria-live="polite" hidden></section>
+
+  <!-- The device form's own questions. The questions are the maintainer's
+       (30 November 2026); the answers about returned and changed devices are
+       the Name Form Filler's, about a device. "Is this..." is not asked of
+       someone submitting their first and only name: a device needs a name, so
+       it must be their first device too. -->
+  <section id="deviceSection" data-for="armory" hidden>
+    <div id="deviceActionWrap">
+      <p>Is this</p>
+      <label class="choice"><input type="radio" name="deviceAction" value="New"> your first time submitting a device</label>
+      <label class="choice"><input type="radio" name="deviceAction" value="Resubmission"> a resubmission (your device was returned, you have fixed the issue and you want to try again)</label>
+      <div class="sub" data-action="Resubmission" hidden>
+        <label class="choice"><input type="radio" name="deviceReturned" value="Kingdom"> My kingdom returned my device</label>
+        <label class="choice"><input type="radio" name="deviceReturned" value="Laurel"> My kingdom passed my device, but Laurel (the Society level decisionmaker) returned it</label>
+        <p>If you're not sure whether your device was returned at Kingdom level or Laurel level, consider the timeline; Kingdom would have returned your device a month or two after you submitted it, whereas Laurel would have returned your device six months to a year later. If your device was returned on an LOAR, it was returned by Laurel.</p>
+      </div>
+      <label class="choice"><input type="radio" name="deviceAction" value="Change"> a change of your already-registered device</label>
+      <div class="sub" data-action="Change" hidden>
+        <label class="choice"><input type="radio" name="deviceChange" value="Release"> I don't want my former device anymore - someone else can have it.</label>
+        <label class="choice"><input type="radio" name="deviceChange" value="Retain"> I want to keep my old device on record as a badge.</label>
+      </div>
+      <label class="choice"><input type="radio" name="deviceAction" value="Appeal"> an appeal (your device was returned, you don't agree with the reason, and you have additional evidence for why it should be accepted)</label>
+      <label class="choice"><input type="radio" name="deviceAction" value="Other"> other (please specify)</label>
+      <div class="sub field" data-action="Other" hidden>
+        <input type="text" id="deviceOther" aria-label="other (please specify)">
+      </div>
+    </div>
+    <div class="field">
+      <label for="deviceEligible">Some types of devices have eligibility requirements - eg. only Dukes have strawberry leaves, you can only register a charged canton with an Augmentation of Arms, and only branches can register laurel wreaths. If you are not using restricted charges, you can leave this field blank. If you are, please give the Kingdom and the date you were awarded the relevant eligibility criteria</label>
+      <input type="text" id="deviceEligible">
+    </div>
+    <div class="field">
+      <label for="deviceNotes">Do you want to include any additional documentation? (Note: This is usually not required unless you are doing an IAP.)</label>
+      <textarea id="deviceNotes" rows="4" maxlength="4000"></textarea>
+    </div>
+  </section>
 
   <!-- The submitter's details, asked once and put on every form, then the
        kingdom and the download. The words are the Name Form Filler's
@@ -246,7 +284,7 @@ const TEXT = {
 const NAME_FORM_TOOL = 'name/';
 const NAME_STORE = 'submissionsName';   // kept by the Name Form Tool (name/index.html)
 const STORE = 'submissionsDesign', KINGDOM_STORE = 'submissionsKingdom';
-const WHAT_STORE = 'submissionsWhat', DETAILS_STORE = 'submissionsDetails';
+const WHAT_STORE = 'submissionsWhat', DETAILS_STORE = 'submissionsDetails', DEVICE_STORE = 'submissionsDevice';
 
 const params = new URLSearchParams(location.search);
 const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/').replace(/\/?$/, '/');
@@ -267,6 +305,7 @@ function showWhat() {
   document.querySelectorAll('[data-for="armory"]').forEach(el => { el.hidden = !wantsArmory(); });
   $('detailsSection').hidden = !what();
   showSocietyName();
+  showDeviceQuestions();
   updateButton();
 }
 
@@ -285,6 +324,7 @@ function showName() {
     ? `<p class="blazon">${esc(answers.name)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.changeName)}</a></p>`
     : `<p class="muted">${esc(TEXT.noName)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.documentName)}</a></p>`);
   showSocietyName();
+  showDeviceQuestions();
 }
 // (Up to date when the Name Form Tool is changed in another tab, too.)
 window.addEventListener('storage', e => { if (e.key === NAME_STORE || e.key === null) showName(); });
@@ -409,6 +449,68 @@ function restoreDetails() {
   }
 }
 
+// --- The device form's own questions ----------------------------------------
+// A first and only name: the device is then the first as well (the SCA does
+// not register a device to someone with no name), so it is not asked.
+const firstEver = () => wantsName() && !!nameAnswers()?.firstName;
+const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+function showDeviceQuestions() {
+  $('deviceActionWrap').hidden = firstEver();
+  document.querySelectorAll('#deviceActionWrap [data-action]').forEach(el => { el.hidden = el.dataset.action !== picked('deviceAction'); });
+}
+// What is said about the device, only what applies to the action chosen.
+function deviceAnswers() {
+  const action = firstEver() ? 'New' : picked('deviceAction');
+  return {
+    action,
+    returned: action === 'Resubmission' ? picked('deviceReturned') : '',
+    change: action === 'Change' ? picked('deviceChange') : '',
+    other: action === 'Other' ? $('deviceOther').value.trim() : '',
+    eligible: $('deviceEligible').value.trim(),
+    notes: $('deviceNotes').value.trim(),
+  };
+}
+const DEVICE_RADIOS = ['deviceAction', 'deviceReturned', 'deviceChange'], DEVICE_BOXES = ['deviceOther', 'deviceEligible', 'deviceNotes'];
+function keepDevice() {
+  const kept = {};
+  DEVICE_RADIOS.forEach(name => { if (picked(name)) kept[name] = picked(name); });
+  DEVICE_BOXES.forEach(id => { if ($(id).value) kept[id] = $(id).value; });
+  remember(DEVICE_STORE, JSON.stringify(kept));
+}
+function restoreDevice() {
+  let kept = null;
+  try { kept = JSON.parse(recall(DEVICE_STORE)); } catch (e) { /* none */ }
+  if (!kept) return;
+  DEVICE_RADIOS.forEach(name => document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === kept[name]; }));
+  DEVICE_BOXES.forEach(id => { if (kept[id]) $(id).value = kept[id]; });
+}
+// Those answers on the device form (both copies). Gives back the boxes filled in.
+function fillDevice(doc, answers) {
+  const form = doc.getForm(), filled = [];
+  for (const suffix of ['', ' (outline copy)']) {
+    const choose = (name, value) => {
+      if (!value) return;
+      try { form.getRadioGroup(name + suffix).select(value); } catch (e) { console.warn('not on this form:', name, value); }
+    };
+    const write = (name, value) => {
+      if (!value) return;
+      let box;
+      try { box = form.getTextField(name + suffix); } catch (e) { console.warn('not on this form:', name); return; }
+      if (name === 'Additional Documentation') box.acroField.setDefaultAppearance('/Helv 10 Tf 0 g');
+      box.setText(value);
+      filled.push(box);
+    };
+    if (['New', 'Resubmission', 'Appeal'].includes(answers.action)) choose('Action Type', answers.action);
+    else choose('Action Type 2', answers.action);       // Change or Other
+    choose('Resubmission', answers.returned);
+    choose('Change if registered', answers.change);
+    write('Action-Other-Specify', answers.other);
+    write('Kingdom and date of eligibility for that charge', answers.eligible);
+    write('Additional Documentation', answers.notes);
+  }
+  return filled;
+}
+
 function updateButton() {
   $('makeForm').disabled = !pick() || !what() || (wantsArmory() && !ready);
 }
@@ -465,6 +567,7 @@ async function makeForms(kingdom) {
     deviceDoc = await L.PDFDocument.load(await makeForm(kingdom, { colour, outline, blazon: words }));
     // (on both copies: the outline copy's fields end in " (outline copy)")
     const filled = fillDetails(deviceDoc, who, ['', ' (outline copy)']);
+    filled.push(...fillDevice(deviceDoc, deviceAnswers()));
     // A primary name submitted alongside is the name this device goes with.
     if (answers && answers.nameType === 'Primary') {
       for (const suffix of ['', ' (outline copy)']) {
@@ -537,6 +640,8 @@ document.querySelectorAll('input[name="what"]').forEach(r => {
   r.addEventListener('change', () => { remember(WHAT_STORE, what()); showWhat(); });
 });
 restoreDetails();
+restoreDevice();
+for (const event of ['input', 'change']) $('deviceSection').addEventListener(event, () => { keepDevice(); showDeviceQuestions(); });
 for (const id of ['heraldSection', 'detailsSection']) {
   $(id).addEventListener('input', keepDetails);
   $(id).addEventListener('change', keepDetails);

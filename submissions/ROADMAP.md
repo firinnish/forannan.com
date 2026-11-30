@@ -104,11 +104,14 @@ once, and get the forms filled in for their kingdom.
   to be what that user met. (The Name Form Filler's own PDF is flattened, so
   it is not fillable, and nothing typed there reaches the walkthrough.)
 
+- The device form's own questions (action type, eligibility for restricted
+  charges, additional documentation), kept in `submissionsDevice`. The action
+  type is not asked of someone submitting their first and only name.
+
 ## Next
 
-1. **The device form's own questions** (action type, resubmission, change),
-   which are not asked yet, and "Name Status" when the name is not sent with
-   the device.
+1. **"Name Status"** on the device form when the name is not sent with the
+   device (already registered, or submitted before from another kingdom).
 2. **Permission to conflict and heraldic wills.** The Form Filler's "Do you
    want to complete any other actions?" adds a letter or a will page, signed
    with the modern name, so it belongs after the details. A change that keeps

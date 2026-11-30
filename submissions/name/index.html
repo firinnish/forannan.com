@@ -1641,6 +1641,7 @@ function collectAnswers() {
   return {
     v: 1,
     name: submittedName(),
+    firstName: picked('firstSubmission') === 'yes',   // (their first and only name: the walkthrough then knows a device is their first)
     nameType,
     nameTypeOther: nameType === 'Other' ? v('nameTypeOtherText') : '',
     actionType,                    // New, Resubmission, Appeal, ChangeIfRegistered, ChangeOfHoldingName or Other
