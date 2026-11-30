@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Name Form Tool</title>
+<style>
+.field { margin-bottom: 16px; }
+.field input:not([type="radio"]):not([type="checkbox"]), .field textarea { width: 100%; box-sizing: border-box; }
+.field > p { margin-top: 0; margin-bottom: 0; font-size: 0.85em; font-style: italic; }
+.field > ul.example-list { margin: 2px 0 6px; font-size: 0.85em; font-style: italic; }
+input[readonly] { background: #eee; color: #666; cursor: not-allowed; }
+input.field-error { border-color: #a00; background: #fee; }
+.date-warning { font-size: 0.85em; margin: 4px 0 0; }
+.date-warning.date-error { color: #a00; }
+.gender-warning { color: #a00; font-size: 0.85em; margin: 4px 0 0; }
+.date-warning.date-info { color: #555; font-style: italic; }
+.year-warning { color: #a00; font-size: 0.85em; margin: 4px 0 0; }
+.culture-constrained-note { color: #555; font-size: 0.85em; font-style: italic; margin: 4px 0 0; }
+.source-fetch-hint { color: #666; font-size: 0.8em; font-style: italic; margin: 4px 0 0; }
+.faq-box { border: 1px solid #999; padding: 10px 14px; margin: 12px 0; }
+.faq-box summary { cursor: pointer; font-weight: bold; }
+.faq-box p { margin: 10px 0 0; }
+[hidden] { display: none !important; }
+.choice-row { display: block; }
+.choice-row > label.pill { display: block; margin-bottom: 8px; }
+.sub-choice { display: block; margin-bottom: 8px; }
+.sub-choice { margin-left: 24px; }
+.layout { display: block; }
+#previewPane { display: none; }
+.preview-note { font-size: 0.85em; font-style: italic; margin: 4px 0 12px; }
+#previewFrame { width: 100%; height: 80vh; border: 1px solid #999; }
+#previewStatus { font-size: 0.85em; min-height: 1.2em; }
+@media (min-width: 900px) {
+  .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  #previewPane { display: block; position: sticky; top: 12px; }
+}
+
+</style>
+</head>
+<body>
+<!--
+  The Name Form Tool: the name parts of the Name Form Filler
+  (formfiller.forannan.com, its own repository), copied here in November 2026:
+  "Submission type" (with Action Type and Name Type), "Name Documentation" and
+  "Name Processing Preferences". Not copied: personal information, consulting
+  herald, permission to conflict and heraldic wills (the walkthrough will ask
+  for those). The Form Filler itself is unchanged, so a fix to the questions
+  here may be wanted there too, and the other way round.
+
+  Everything typed here is kept in this browser as it is typed (see the end of
+  the script), so a reload does not lose it. The walkthrough
+  (forannan.com/submissions/) is on the same site, so it reads the answers
+  directly and fills them in on the chosen kingdom's name form (namefill.js).
+  This page also works on its own: it previews and downloads the chosen
+  kingdom's name form with the name filled in and the rest (the submitter's
+  details) left fillable (the module script at the end).
+
+  Words marked DRAFT are placeholders for the maintainer to rewrite.
+-->
+<p><a href="../">← Heraldry Submissions Tools</a></p><!-- DRAFT -->
+<h1>Name Form Tool</h1>
+<details class="faq-box">
+  <summary>FAQ</summary>
+  <p><strong>Who built this tool, or who maintains it?</strong><br>
+  <a href="https://forannanglorach.wordpress.com/" target="_blank" rel="noopener">Forannán Glórach</a> of Atlantia.</p>
+  <p><strong>Are you any kind of official resource?</strong><br>
+  No, I made this in my spare time because I would rather spend a hundred hours automating something than spend ten hours dealing with the minor inconvenience of doing it manually, due to my fundamental flaws as a person. I am not responsible for the Atlantian submission forms, Atlantian submission process, or any College of Heralds decisions.</p>
+  <p><strong>Is my personal information private and secure?</strong><br>
+  I don't get to see anything you enter in this form; it's doing everything locally on your browser. Nothing is sent to me. That doesn't mean it's necessarily private and secure; for example, someone could be looking over your shoulder or a hacker could've installed a keylogger on your machine.</p>
+  <p><strong>How did you make this website?</strong><br>
+  Full disclosure: Claude was involved fairly significantly. I have reviewed all code manually, and the text you see was written by a human – AI was involved on the back end in generating code. I do not, ever, use AI-generated art or AI-generated writing.</p>
+<p><strong>Does using this website actually submit my name?</strong><br>
+No. Atlantia requires a warranted herald to make submissions. This website is to help walk you through the form (if you're a junior herald) or help you fill out the form under the supervision/guidance of a herald (if you're a submitter). If your herald sent you some documentation and asked you to fill out the form, make sure you put the documentation into the form just as they sent it to you. 
+</p>
+</details>
+  <p class="intro">
+This webpage generates a correctly-filled-out copy of your kingdom's official individual name submission form PDF. It only formats what you enter into the form and helps you to navigate through the requirements - it does not check your name for conflict or registerability. Please give the filled-out PDF to a warranted herald, who will send it on to Ibis if it passes a conflict check. 
+  </p>
+  <p class="preview-note">Note: on a wide enough screen, this page shows a live preview of the PDF as you fill out the form. This won't work on mobile or in Safari, but the PDF download should still work at the end.</p>
+  <p><label for="kingdom">Your kingdom:</label><!-- DRAFT --> <select id="kingdom"><option value="">(choose your kingdom)</option><!-- DRAFT --></select></p>
+  <div class="layout">
+  <form id="nameForm">
+    <fieldset id="submissionPathFieldset">
+      <legend>Submission type</legend>
+      <label>Is this your first SCA name submission?</label>
+      <p>Note: If you put an SCA name on your membership card, that doesn't count as submitting or registering your name. The College of Heralds has its own separate process, and your name is only registered if you spoke to a herald and paid the submission fee.</p>
+      <div class="choice-row" id="firstSubmissionChoices">
+        <label class="pill"><input type="radio" name="firstSubmission" value="yes"> Yes - I'm trying to register my first and only name</label>
+        <label class="pill"><input type="radio" name="firstSubmission" value="no"> No - I'm trying to do something else</label>
+        <label class="pill"><input type="radio" name="firstSubmission" value="notSure"> I'm not sure if my name is registered</label>
+      </div>
+      <div class="sub-choice" id="notSureWrap" hidden>
+        <div class="field">
+          <label for="notSureGivenName">First name(s) that you think might be registered</label>
+          <input type="text" id="notSureGivenName" placeholder="e.g. John, Mary, Ragnarr, Lisbet">
+        </div>
+        <div class="field">
+          <label for="notSureByname">Byname(s) or surname(s) that you think might be registered</label>
+          <input type="text" id="notSureByname" placeholder="e.g. Smith, of London, the Weaver, Axebreaker">
+        </div>
+        <div class="field full" id="notSureSearchWrap"></div>
+        <p>Once you've checked, come back up and select "yes" or "no" above to continue.</p>
+      </div>
+      <div class="sub-choice" id="whatDoingWrap" hidden>
+        <div class="field">
+          <label>What are you trying to do?</label>
+          <div class="choice-row" id="streamlinedActionChoices">
+            <label class="pill"><input type="radio" name="streamlinedAction" value="alternateNew"> Register an additional new name as an extra alternate name</label>
+            <label class="pill"><input type="radio" name="streamlinedAction" value="householdNew"> Register a new name for a household or group (not an individual)</label>
+            <label class="pill"><input type="radio" name="streamlinedAction" value="fullQuestions"> File an appeal, resubmission or change</label>
+            <label class="pill"><input type="radio" name="streamlinedAction" value="other"> Other — show me all the options</label>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+
+    <fieldset id="actionTypeFieldset" hidden>
+      <legend>Action Type</legend>
+      <div class="choice-row" id="actionTypeChoices">
+        <label class="pill"><input type="radio" name="actionType" value="New">New name (never submitted before)</label>
+        <label class="pill"><input type="radio" name="actionType" value="Resubmission">Resubmission (my name was returned and I want to try again)</label>
+        <div class="sub-choice" id="resubWrap" hidden>
+          <div class="choice-row">
+            <label class="pill"><input type="radio" name="resub" value="Kingdom">My kingdom returned my name</label>
+            <label class="pill"><input type="radio" name="resub" value="Laurel">My kingdom passed my name, but Laurel (the Society level decisionmaker) returned it</label>
+          </div>
+<p>If you're not sure whether your name was returned at Kingdom level or Laurel level, consider the timeline; Kingdom would have returned your name a month or two after you submitted it, whereas Laurel would have returned your name six months to a year later. If your name was returned on an LOAR, it was returned by Laurel.</p>
+        </div>
+        <label class="pill"><input type="radio" name="actionType" value="ChangeIfRegistered">Change (I have an existing name and want to edit it)</label>
+        <div class="sub-choice" id="changeWrap" hidden>
+          <div class="choice-row">
+            <label class="pill"><input type="radio" name="change" value="Release">I don't want my former name anymore - someone else can have it.</label>
+            <label class="pill"><input type="radio" name="change" value="Retain">I want to keep my old name on record as an alternate/backup name for me.</label>
+            <label class="pill"><input type="radio" name="change" value="RetainWithPermission">I'd like to keep the name on record, registered to me, but grant permission to conflict so that other people are allowed to register very similar names.</label>
+          </div>
+        </div>
+        <label class="pill"><input type="radio" name="actionType" value="ChangeOfHoldingName">Change of Holding Name (I was assigned a holding name and want to change it)</label>
+        <label class="pill"><input type="radio" name="actionType" value="Appeal"> Appeal (my name was returned and I think it should have been accepted)</label>
+        <label class="pill"><input type="radio" name="actionType" value="Other"> Other</label>
+      </div>
+
+      <div class="sub-choice" id="actionOtherWrap" hidden>
+        <div class="field">
+          <label for="actionOtherText">Specify other action</label>
+          <input type="text" id="actionOtherText" name="Other (specify)">
+        </div>
+      </div>
+
+
+      <div class="grid" id="previousSubmissionWrap" style="margin-top:14px;" hidden>
+        <div class="field full">
+          <label for="prevSubmitted">++ Name(s) previously submitted but not registered <span class="opt">(if any)</span></label>
+          <input type="text" id="prevSubmitted" name="Name(s) previously submitted but not registered if any">
+        </div>
+        <div class="field">
+          <label for="kingdomFrom">What kingdom did you previously submit your name through? (If you're not sure, check my <a href="https://pre1600.events/">map of kingdoms and events</a> or the <a href="https://www.sca.org/about/kingdoms/">official list of kingdoms</a>.)</label>
+          <input type="text" id="kingdomFrom" name="Kingdom submitted from">
+        </div>
+        <div class="field">
+          <label>What month was your name returned? (ie. what month did you get the notification that your submission wasn't accepted for registration?)</label>
+          <select id="returnedMonth">
+            <option value="">— month —</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>And what year was your name returned?</label>
+          <input type="number" id="returnedYear" placeholder="e.g. 2026">
+          <p class="year-warning" hidden></p>
+        </div>
+        <div class="field full" id="returnedLoarLinkWrap"></div>
+      </div>
+
+      <div class="sub-choice" id="appealDetailsWrap" hidden>
+        <div class="field">
+          <label>Why was your name returned? You should have been given a reason (a specific rule that was broken) in the return notification.</label>
+          <input type="text" id="appealRejectionReason">
+        </div>
+        <div class="field">
+          <label>What new evidence or rule change do you believe should change the outcome?</label>
+          <textarea id="appealBasis" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="sub-choice" id="changeDetailsWrap" hidden>
+        <div class="field">
+          <label>Your previously registered name</label>
+          <input type="text" id="changePreviousName">
+          <p class="oanda-hint"></p>
+        </div>
+        <div class="field">
+          <label>Month it was accepted</label>
+          <select id="changeAcceptedMonth">
+            <option value="">— month —</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year it was accepted</label>
+          <input type="number" id="changeAcceptedYear" placeholder="e.g. 2024">
+          <p class="year-warning" hidden></p>
+        </div>
+        <div class="field" id="changeLoarLinkWrap"></div>
+      </div>
+
+      <div class="sub-choice" id="holdingNameDetailsWrap" hidden>
+        <div class="field">
+          <label for="currentHoldingName">What holding name was registered?</label>
+          <input type="text" id="currentHoldingName" placeholder="e.g. Fabian of Ponte Alto">
+          <p class="oanda-hint"></p>
+        </div>
+      </div>
+    </fieldset>
+<fieldset id="nameTypeFieldset" hidden>
+      <legend>Name Type</legend>
+      <p id="nameTypeIntro" hidden></p>
+      <div class="choice-row" id="nameTypeChoices">
+        <label class="pill"><input type="radio" name="nameType" value="Primary"> <span class="nt-label">Primary - the main name I want to be referred to by.</span></label>
+        <label class="pill"><input type="radio" name="nameType" value="Alternate"> <span class="nt-label">Alternate - an extra name I'd like to register, eg. for a second persona.</span></label>
+        <label class="pill"><input type="radio" name="nameType" value="Household"> <span class="nt-label">Household - a name for a group of people, not for an individual.</span></label>
+        <label class="pill"><input type="radio" name="nameType" value="Other"> <span class="nt-label">Other</span></label>
+      </div>
+      <div class="sub-choice" id="nameTypeOtherWrap" hidden>
+        <div class="field">
+          <label for="nameTypeOtherText">Specify other name type</label>
+          <input type="text" id="nameTypeOtherText" name="Other name type">
+        </div>
+      </div>
+    </fieldset>
+
+
+    <fieldset>
+      <legend>Name Documentation</legend>
+      <input type="checkbox" id="noHoldingName" name="I will NOT allow the creation of a holding name I understand that if my name submission is returned then my other" hidden>
+
+      <div id="householdDocsWrap" hidden>
+        <!-- (Under "Personal information" in the Form Filler. Here, only a
+             household's name is typed in: any other name is put together
+             from the given name and byname(s) below.) -->
+        <div class="field full" id="nameSubmittedWrap">
+          <label for="nameSubmitted">The name you are submitting on this form</label>
+          <input type="text" id="nameSubmitted">
+        </div>
+        <div class="field full">
+          <label>Name Documentation and Consultation Notes</label>
+          <p>Household/group names are more complex to document, so please just fill in the documentation manually (ignore our given name/ byname form-filler). Any appeal or change context you filled in above will be added automatically.</p>
+        </div>
+        <div class="field full">
+          <label for="householdNotes">Documentation notes</label>
+          <textarea id="householdNotes" rows="4"></textarea>
+        </div>
+      </div>
+
+
+      <div id="structuredDocsWrap">
+        <div class="field full" style="margin-top:14px;">
+          <label>Name Documentation and Consultation Notes</label>
+          <p>This section will write itself automatically if you fill in the fields below.</p>
+        </div>
+
+        <!-- The given names and bynames: one block of questions each, made by
+             blockHtml() in the script below. -->
+        <div id="givenNameBlocks"></div>
+        <p class="date-warning date-error" id="manyGivenNamesWarning" hidden></p>
+
+        <div id="bynameBlocks"></div>
+        <p class="date-warning date-error" id="manyBynamesWarning" hidden></p>
+
+        <div class="field full" id="patternWrap" hidden>
+          <label id="patternLabel"></label>
+          <details class="byname-explainer">
+            <summary>Click for an explanation of byname types</summary>
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Toponymic_surname" target="_blank" rel="noopener">Locatives</a> refer to places — eg. "Jack de London" means a person from London, or "Mary of the Forest" might mean somebody who lives in the woods.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Occupational_surname" target="_blank" rel="noopener">Occupational</a> bynames refer to jobs — eg. "Emma the Weaver" or "Richard the Smith". Sometimes they aren't literal — eg. in some cultures, "Richard Hammer" or "Richard Iron" might be a smith.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Patronymic_surname" target="_blank" rel="noopener">Patronymics</a> identify people by their father — eg. "Elizabeth daughter of Thomas" or "Jacob Thomasson".</li>
+              <li><a href="https://en.wikipedia.org/wiki/Matronymic" target="_blank" rel="noopener">Metronymics</a> identify people by their mothers — eg. "Elizabeth daughter of Katherine" or "Jacob Katherineson".</li>
+              <li>Descriptive bynames identify people by a characteristic, usually a visible and obvious one — eg. "Little John" for a short person, "Ragnar the Red" for a red-haired person, "Claudia the Blind" or "Aethelred the Unready".</li>
+              <li><a href="https://en.wikipedia.org/wiki/Surname" target="_blank" rel="noopener">Family surnames</a> stay the same as they're inherited — so a "Janet" who is the daughter of "Matthew Smith" is "Janet Smith" even if she isn't literally a smith, and a "Roger" who is the son of "Pierre Paris" is "Roger Paris" even if he's never been to Paris.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Ethnonymic_surname" target="_blank" rel="noopener">Ethnic/national</a> names identify people by their culture of origin — so a Frenchman living in England might be "Louis the Frenchman", or a German living in Portugal might be called "Alfredo Alemao" ("Alfredo German").</li>
+            </ul>
+          </details>
+          <div class="choice-row">
+            <label class="pill"><input type="radio" name="patternAllowed" value="yes"> Yes</label>
+            <label class="pill"><input type="radio" name="patternAllowed" value="no"> No / not sure</label>
+            <label class="pill"><input type="radio" name="patternAllowed" value="evidence"> I have evidence to support this pattern</label>
+          </div>
+          <div class="field" id="patternEvidenceWrap" hidden>
+            <label for="patternEvidence">Evidence: </label>
+            <textarea id="patternEvidence" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="field full" id="extraNotesWrap">
+        <label for="extraNotes">Additional consultation notes <span class="opt">(optional)</span></label>
+        <textarea id="extraNotes" rows="3"></textarea>
+      </div>
+
+      <div class="field full" id="submittedNameConfirmWrap" hidden>
+        <p><strong>The name you are submitting is: <span id="submittedNameText"></span>.</strong> Please go back and make changes if this is not the name you want.</p>
+      </div>
+
+      <div class="field full">
+        <label for="docNotes">Generated documentation (goes into the PDF as written)</label>
+        <textarea id="docNotes" name="Name Documentation" rows="6" readonly></textarea>
+      </div>
+    </fieldset>
+
+  <fieldset>
+      <legend>Name Processing Preferences</legend>
+      <p class="field-note">When you submit a name to the College, sometimes they can accept it as-is, sometimes they have to return it to you so you can try again, and sometimes there's a small tweak that can turn an unregisterable name into a registerable one. For example, if you made a small grammar mistake in forming a patronymic, the College can fix your grammar mistake and accept your name. What would you prefer?</p>
+      <div class="choice-row" id="prefChoices">
+        <label class="pill"><input type="radio" name="pref" value="notAccept"> Don't change my name at all. If there's a problem with me, please return it to me so that I can change it myself and resubmit.</label>
+        <label class="pill"><input type="radio" name="pref" value="necessary"> Only change my name if it's necessary, but any necessary changes are fine.</label>
+        <label class="pill"><input type="radio" name="pref" value="authentic"> I'd like help ensuring my name is historically authentic and I actively want the College to change my name to whatever the most authentic version would be.</label>
+        <label class="pill"><input type="radio" name="pref" value="acceptFollowing"> I'm okay with some changes, but not others.</label>
+      </div>
+      <div class="sub-choice" id="acceptFollowingWrap" hidden>
+        <div class="field">
+          <label for="acceptFollowingText">What changes are you OK with?</label>
+          <input type="text" id="acceptFollowingText" name="changes I will accept to my name">
+        </div>
+      </div>
+
+      <div class="sub-choice" id="holdingNamePreferenceWrap" hidden>
+        <div class="field">
+          <label class="pill" style="width:fit-content;">
+            <input type="checkbox" id="noHoldingNamePreference">
+            Tick this box to block the College from creating a holding name - a temporary name that your armory can be filed under, if your armory is accepted but your name isn't. Note that ticking this box means that, if your name is returned, your armory also can't be accepted. 
+          </label>
+        </div>
+      </div>
+
+      <div class="sub-choice" id="authenticQuestionsWrap" hidden>
+        <div class="field">
+          <label for="authenticCentury">What century should your name be documentable to?</label>
+          <input type="text" id="authenticCentury">
+        </div>
+        <div class="field">
+          <label for="authenticCulture">What culture or language do you want your name to be authentic for?</label>
+          <input type="text" id="authenticCulture">
+        </div>
+      </div>
+
+      <div id="preferenceDetailWrap" hidden>
+        <div class="field full inline-text" style="margin-top:16px;">
+          <label>If my name must be changed, I care most about</label>
+        </div>
+        <div class="choice-row" id="priorityChoices">
+          <label class="pill"><input type="checkbox" name="priority" value="none"> No preference</label>
+          <label class="pill"><input type="checkbox" name="priority" value="meaning"> Keeping the meaning the same</label>
+          <label class="pill"><input type="checkbox" name="priority" value="sound"> Keeping the sound the same</label>
+          <label class="pill"><input type="checkbox" name="priority" value="spelling"> Keeping the spelling the same</label>
+          <label class="pill"><input type="checkbox" name="priority" value="language"> Keeping the same language and/or culture</label>
+        </div>
+        <p id="priorityMultiWarning" hidden>It's generally best to select only one option here. You can select multiple options if you have complex preferences - eg. if you care about spelling for the given name but meaning for the byname.</p>
+        <div class="field full inline-text">
+          <label>Please specify the meaning/sound/spelling/language/culture that you want us to preserve.</label>
+          <p>For example:</p>
+          <ul class="example-list">
+            <li>"The name should sound like Katie but the spelling can change to Katy or Catie as necessary"</li>
+            <li>"The name should use a spelling with a J in it"</li>
+            <li>"the name should be Norse"</li>
+            <li>"the name should have a meaning relating to lions or cats"</li>
+            <li>"my dad's name was Paul so please keep the patronymic meaning daughter of Paul"</li>
+          </ul>
+          <p>That way, if the heralds have to change your name, we can keep what is important to you.</p>
+          <label for="prioritySpecify">What's important to preserve:</label>
+          <input type="text" id="prioritySpecify" name="Please specify meaning sound spelling or language andor culture desired" placeholder='Meaning/sound/spelling/language/culture that you want'>
+        </div>
+
+        <div class="grid" style="margin-top:16px;">
+          <div class="field">
+            <label>Desired gender of name</label>
+<p>Note: The heralds do not know, or care, what gender <b>you</b> are. We only need to know what gender you want this name to be, so that we can make sure the grammar is correct.</p>
+            <div class="choice-row">
+              <label class="pill"><input type="radio" name="gender" value="male"> Male</label>
+              <label class="pill"><input type="radio" name="gender" value="female"> Female</label>
+              <label class="pill"><input type="radio" name="gender" value="neutral"> Neutral (nonbinary, genderless, suitable for both genders or suitable for either)</label>
+              <label class="pill"><input type="radio" name="gender" value="dont care"> Don't care</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    </form>
+
+  <div id="previewPane">
+    <label>Live PDF preview</label>
+    <div id="previewStatus"></div>
+    <iframe id="previewFrame" title="Live PDF preview"></iframe>
+  </div>
+  </div>
+
+  <div class="action-bar">
+    <div>
+      <button type="button" id="generateBtn">Generate &amp; download filled PDF</button>
+      <button type="button" id="resetBtn">Reset form</button>
+      <!-- DRAFT --><button type="button" id="backBtn" onclick="location.href='../'">Back to the submissions walkthrough</button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+<script>
+
+const nameTypeFieldset = document.getElementById('nameTypeFieldset');
+const actionTypeFieldset = document.getElementById('actionTypeFieldset');
+const whatDoingWrap = document.getElementById('whatDoingWrap');
+const preferenceDetailWrap = document.getElementById('preferenceDetailWrap');
+const authenticQuestionsWrap = document.getElementById('authenticQuestionsWrap');
+const holdingNamePreferenceWrap = document.getElementById('holdingNamePreferenceWrap');
+const acceptFollowingWrap = document.getElementById('acceptFollowingWrap');
+
+let streamlinedSubmission = null;
+
+function wireToggle(radioName, mapping) {
+  // mapping: { elementId: triggerValue | [triggerValue, ...] }
+  const inputs = document.querySelectorAll(`input[name="${radioName}"]`);
+  const update = () => {
+    const checked = document.querySelector(`input[name="${radioName}"]:checked`)?.value;
+    Object.entries(mapping).forEach(([elId, values]) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const list = Array.isArray(values) ? values : [values];
+      el.hidden = !list.includes(checked);
+    });
+  };
+  inputs.forEach(r => r.addEventListener('change', update));
+}
+
+function setRadioValue(name, value) {
+  const input = document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+  if (!input) return;
+  if (input.checked) return;
+  input.checked = true;
+  // Setting .checked directly doesn't fire 'change', so the visibility toggles that
+  // depend on this group would otherwise never run and stale sub-options would linger.
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function clearRadioGroup(name) {
+  document.querySelectorAll(`input[name="${name}"]`).forEach(input => { input.checked = false; });
+}
+
+function setNameAndAction(nameType, actionType) {
+  streamlinedSubmission = { nameType, actionType };
+  setRadioValue('nameType', nameType);
+  setRadioValue('actionType', actionType);
+}
+
+const NAME_TYPE_LABELS = {
+  default: {
+    intro: '',
+    Primary: 'Primary - the main name I want to be referred to by.',
+    Alternate: "Alternate - an extra name I'd like to register, eg. for a second persona.",
+    Household: 'Household - a name for a group of people, not for an individual.',
+    Other: 'Other'
+  },
+  Resubmission: {
+    intro: 'Resubmission requires that you are editing a name that was returned, so you should make sure you select the same type of name as on your first attempt. What sort of name was returned?',
+    Primary: 'Primary - the main name I want to be referred to by.',
+    Alternate: "Alternate - an extra name I'd like to register, eg. for a second persona.",
+    Household: 'Household - a name for a group of people, not for an individual.',
+    Other: 'Other'
+  },
+  Appeal: {
+    intro: "If you submitted a name that was returned, and you do not want to change the name, you can file an appeal if you can provide some reason why the name should be accepted instead of returned (eg. additional and new supporting evidence, a change in legal circumstances, or a change in the SCA College of Heralds' rules since you filed your first submission). If this does not describe you, go back and pick another option. If it does, what sort of name are you filing an appeal about?",
+    Primary: 'Primary - the main name I want to be referred to by.',
+    Alternate: "Alternate - an extra name I'd like to register, eg. for a second persona.",
+    Household: 'Household - a name for a group of people, not for an individual.',
+    Other: 'Other'
+  },
+  ChangeIfRegistered: {
+    intro: 'Which of your names would you like to change?',
+    Primary: 'My primary name',
+    Alternate: '(One of) my alternate name(s)',
+    Household: 'My household name',
+    Other: 'Other'
+  }
+};
+
+function applyNameTypeLabels(set) {
+  const introEl = document.getElementById('nameTypeIntro');
+  introEl.textContent = set.intro;
+  introEl.hidden = !set.intro;
+  document.querySelectorAll('#nameTypeChoices label.pill').forEach(label => {
+    const input = label.querySelector('input');
+    const span = label.querySelector('.nt-label');
+    if (set[input.value]) span.textContent = set[input.value];
+  });
+}
+
+// Only the "file an appeal, resubmission or change" streamlined path sequences Action
+// Type before Name Type and filters/relabels based on the choice; the raw "show me all
+// the options" path shows both immediately with the original generic labels, unfiltered.
+function updateNameTypeForAction() {
+  const streamlined = document.querySelector('input[name="streamlinedAction"]:checked')?.value;
+  if (streamlined !== 'fullQuestions') return;
+
+  const actionType = document.querySelector('input[name="actionType"]:checked')?.value;
+
+  if (actionType === 'ChangeOfHoldingName') {
+    nameTypeFieldset.hidden = true;
+    setRadioValue('nameType', 'Primary');
+    updateDocumentationMode();
+    return;
+  }
+
+  if (!actionType) {
+    nameTypeFieldset.hidden = true;
+    return;
+  }
+
+  applyNameTypeLabels(NAME_TYPE_LABELS[actionType] || NAME_TYPE_LABELS.default);
+  nameTypeFieldset.hidden = false;
+}
+
+function restrictActionTypeOptions(restrict) {
+  ['New', 'Other'].forEach(val => {
+    const input = document.querySelector(`input[name="actionType"][value="${val}"]`);
+    const label = input.closest('label.pill');
+    label.hidden = restrict;
+    if (restrict && input.checked) {
+      input.checked = false;
+    }
+  });
+}
+
+// Sub-options that only belong to particular action types. When the user backs out of a
+// path (eg. picks "Change", then switches to a brand new primary name), the choices they
+// made inside that path would otherwise linger invisibly and still affect the output.
+const ACTION_DEPENDENT_WRAPS = [
+  'resubWrap', 'changeWrap', 'actionOtherWrap', 'previousSubmissionWrap',
+  'appealDetailsWrap', 'changeDetailsWrap', 'holdingNameDetailsWrap', 'nameTypeOtherWrap'
+];
+
+function clearHiddenSubOptions() {
+  ACTION_DEPENDENT_WRAPS.forEach(id => {
+    const wrap = document.getElementById(id);
+    if (!wrap || !wrap.hidden) return;
+    wrap.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    });
+  });
+  // These live outside the wraps above but are equally path-specific.
+  const returnedLink = document.getElementById('returnedLoarLinkWrap');
+  const changeLink = document.getElementById('changeLoarLinkWrap');
+  if (document.getElementById('previousSubmissionWrap')?.hidden && returnedLink) returnedLink.innerHTML = '';
+  if (document.getElementById('changeDetailsWrap')?.hidden && changeLink) changeLink.innerHTML = '';
+}
+
+function updateSubmissionPath() {
+  const first = document.querySelector('input[name="firstSubmission"]:checked')?.value;
+  const streamlined = document.querySelector('input[name="streamlinedAction"]:checked')?.value;
+
+  whatDoingWrap.hidden = first !== 'no';
+  document.getElementById('notSureWrap').hidden = first !== 'notSure';
+
+  if (first === 'yes') {
+    setNameAndAction('Primary', 'New');
+    nameTypeFieldset.hidden = true;
+    actionTypeFieldset.hidden = true;
+  } else if (first === 'no' && streamlined === 'alternateNew') {
+    setNameAndAction('Alternate', 'New');
+    nameTypeFieldset.hidden = true;
+    actionTypeFieldset.hidden = true;
+  } else if (first === 'no' && streamlined === 'householdNew') {
+    setNameAndAction('Household', 'New');
+    nameTypeFieldset.hidden = true;
+    actionTypeFieldset.hidden = true;
+  } else if (first === 'no' && streamlined === 'fullQuestions') {
+    streamlinedSubmission = null;
+    actionTypeFieldset.hidden = false;
+    restrictActionTypeOptions(true);
+    updateNameTypeForAction();
+  } else if (first === 'no' && streamlined === 'other') {
+    streamlinedSubmission = null;
+    actionTypeFieldset.hidden = false;
+    nameTypeFieldset.hidden = false;
+    restrictActionTypeOptions(false);
+    applyNameTypeLabels(NAME_TYPE_LABELS.default);
+  } else {
+    streamlinedSubmission = null;
+    nameTypeFieldset.hidden = true;
+    actionTypeFieldset.hidden = true;
+    restrictActionTypeOptions(false);
+  }
+
+  clearHiddenSubOptions();
+  updateDocumentationMode();
+}
+
+document.querySelectorAll('input[name="firstSubmission"], input[name="streamlinedAction"]')
+  .forEach(input => input.addEventListener('change', updateSubmissionPath));
+document.querySelectorAll('input[name="actionType"]')
+  .forEach(input => input.addEventListener('change', updateNameTypeForAction));
+
+wireToggle('nameType', { nameTypeOtherWrap: 'Other' });
+wireToggle('actionType', {
+  resubWrap: 'Resubmission',
+  changeWrap: 'ChangeIfRegistered',
+  actionOtherWrap: 'Other',
+  previousSubmissionWrap: ['Resubmission', 'ChangeOfHoldingName', 'Appeal', 'Other'],
+  appealDetailsWrap: 'Appeal',
+  changeDetailsWrap: 'ChangeIfRegistered',
+  holdingNameDetailsWrap: 'ChangeOfHoldingName'
+});
+
+// Registered after wireToggle so the wraps already reflect the new action type by the
+// time we decide which ones are stale.
+document.querySelectorAll('input[name="actionType"]').forEach(input => {
+  input.addEventListener('change', () => {
+    clearHiddenSubOptions();
+    regenerateDocNotes();
+  });
+});
+
+document.querySelectorAll('input[name="pref"]').forEach(r => r.addEventListener('change', () => {
+  const pref = document.querySelector('input[name="pref"]:checked')?.value;
+
+  authenticQuestionsWrap.hidden = pref !== 'authentic';
+  acceptFollowingWrap.hidden = pref !== 'acceptFollowing';
+  holdingNamePreferenceWrap.hidden = pref !== 'notAccept';
+  preferenceDetailWrap.hidden = !['necessary', 'authentic', 'acceptFollowing'].includes(pref);
+
+  if (pref !== 'authentic') {
+    document.getElementById('authenticCentury').value = '';
+    document.getElementById('authenticCulture').value = '';
+  }
+  if (pref !== 'acceptFollowing') {
+    document.getElementById('acceptFollowingText').value = '';
+  }
+  if (pref !== 'notAccept') {
+    document.getElementById('noHoldingNamePreference').checked = false;
+  }
+}));
+
+// --- Name Documentation auto-generation ---
+
+const SENA_A_LINK = '<a href="https://heraldry.sca.org/sena.html#AppendixA" target="_blank" rel="noopener">SENA Appendix A</a>';
+
+const SENA_C_LINK = '<a href="https://heraldry.sca.org/sena.html#AppendixC" target="_blank" rel="noopener">SENA Appendix C</a>';
+const MONTH_NAMES = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function bynameKindPhrase(bynType) {
+  if (!bynType) return 'byname';
+  if (bynType.toLowerCase() === 'family surname') return 'family surname';
+  return `${bynType.toLowerCase()} byname`;
+}
+function bynameTypePluralPhrase(bynType) {
+  if (bynType.toLowerCase() === 'family surname') return 'Family surnames';
+  return `${capitalize(bynType)} bynames`;
+}
+function articleFor(word) { return word && /^[aeiou]/i.test(word) ? 'an' : 'a'; }
+function monthName(m) { return MONTH_NAMES[parseInt(m, 10)] || ''; }
+
+const SCA_FOUNDING_YEAR = 1966;
+
+// Expands a 2-digit year the way people naturally mean it for an org founded in 1966:
+// "26" -> 2026, "99" -> 1999. Anything else is returned as-is for validation to catch.
+function normalizeLoarYear(rawValue) {
+  const trimmed = String(rawValue).trim();
+  if (/^\d{4}$/.test(trimmed)) return trimmed;
+  if (/^\d{1,2}$/.test(trimmed)) {
+    const currentYY = new Date().getFullYear() % 100;
+    const n = parseInt(trimmed, 10);
+    return String((n <= currentYY ? 2000 : 1900) + n);
+  }
+  return trimmed;
+}
+
+function loarYearWarning(rawValue) {
+  const trimmed = String(rawValue).trim();
+  if (!trimmed) return '';
+  const currentYear = new Date().getFullYear();
+  const normalized = normalizeLoarYear(trimmed);
+  if (!/^\d{4}$/.test(normalized)) {
+    return `"${trimmed}" doesn't look like a year — try a 4-digit year, or a 2-digit year like "26" for ${currentYear}.`;
+  }
+  const y = parseInt(normalized, 10);
+  if (y < SCA_FOUNDING_YEAR || y > currentYear) {
+    return `${y} is outside the years the SCA has existed (${SCA_FOUNDING_YEAR}–${currentYear}) — please double check this is right.`;
+  }
+  return '';
+}
+
+function buildLoarUrl(year, month) {
+  if (!year || !month) return '';
+  const y = normalizeLoarYear(year);
+  if (!/^\d{4}$/.test(y)) return '';
+  const yy = y.slice(-2);
+  const mm = String(month).padStart(2, '0');
+  return `https://heraldry.sca.org/loar/${y}/${mm}/${yy}-${mm}lar.html`;
+}
+
+function wireLoarLink(monthSelId, yearInputId, linkWrapId) {
+  const monthSel = document.getElementById(monthSelId);
+  const yearInput = document.getElementById(yearInputId);
+  const linkWrap = document.getElementById(linkWrapId);
+  const yearWarnEl = yearInput.parentElement.querySelector('.year-warning');
+  function update() {
+    const rawYear = yearInput.value.trim();
+    const warning = loarYearWarning(rawYear);
+    if (yearWarnEl) {
+      yearWarnEl.hidden = !warning;
+      yearWarnEl.textContent = warning;
+    }
+    const url = buildLoarUrl(rawYear, monthSel.value);
+    if (url) {
+      const label = `${monthName(monthSel.value)} ${normalizeLoarYear(rawYear)}`;
+      linkWrap.innerHTML = `<a href="${url}" target="_blank" rel="noopener">Open the ${label} LOAR</a> — double check your name is on it, so we know this link is right.`;
+    } else {
+      linkWrap.innerHTML = '';
+    }
+  }
+  monthSel.addEventListener('change', update);
+  yearInput.addEventListener('input', update);
+  update();
+}
+wireLoarLink('returnedMonth', 'returnedYear', 'returnedLoarLinkWrap');
+wireLoarLink('changeAcceptedMonth', 'changeAcceptedYear', 'changeLoarLinkWrap');
+
+// Y2K-proofing: this tool assumes the SCA is under 100 years old when expanding 2-digit
+// years. If it's still running in 2066+, that assumption needs revisiting — flag it loudly
+// rather than silently misbehaving the way Y2K-era software did.
+function checkToolAgeAssumptions() {
+  const currentYear = new Date().getFullYear();
+  if (currentYear >= 2066) {
+    const banner = document.createElement('p');
+    banner.style.cssText = 'color:#a00; font-weight:bold; border:1px solid #a00; padding:8px 10px; border-radius:4px; margin:10px 0;';
+    banner.textContent = `Maintenance flag: it's ${currentYear}, and this form's 2-digit-year handling assumes the SCA is under 100 years old (founded ${SCA_FOUNDING_YEAR}). That logic needs updating.`;
+    document.querySelector('.intro').insertAdjacentElement('afterend', banner);
+  }
+}
+checkToolAgeAssumptions();
+
+// Best-effort auto-fill of title/author from a pasted source URL. Many sites block
+// cross-origin fetches like this (CORS), so this quietly does nothing but leave a note
+// if it fails — it never blocks manual entry, and never overwrites a field the user
+// already filled in themselves.
+function extractSourceSuggestion(doc) {
+  const title = doc.querySelector('title')?.textContent.trim() || '';
+  let author = '';
+  const candidates = doc.querySelectorAll('h1,h2,h3,h4,h5,h6,p,em,i,strong,span,div');
+  for (const el of candidates) {
+    const text = el.textContent.trim().replace(/\s+/g, ' ');
+    const m = text.match(/^by\s+(.{2,120})$/i);
+    if (m) { author = m[1].trim(); break; }
+  }
+  if (/known in the sca as/i.test(author) && !/,\s*known in the sca as/i.test(author)) {
+    author = author.replace(/\s*known in the sca as/i, ', known in the SCA as');
+  }
+  return { title, author };
+}
+
+async function tryAutofillSource(block) {
+  const urlInput = block.querySelector('.f-url');
+  const titleInput = block.querySelector('.f-title');
+  const authorInput = block.querySelector('.f-author');
+  const hint = block.querySelector('.source-fetch-hint');
+  const url = urlInput.value.trim();
+  hint.hidden = true;
+  if (!url || !/^https?:\/\//i.test(url)) return;
+  if (titleInput.value.trim() && authorInput.value.trim()) return;
+  hint.hidden = false;
+  hint.textContent = 'Looking up the title/author from this link…';
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('request failed');
+    const text = await res.text();
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    const { title, author } = extractSourceSuggestion(doc);
+    let filled = false;
+    if (title && !titleInput.value.trim()) { titleInput.value = title; filled = true; }
+    if (author && !authorInput.value.trim()) { authorInput.value = author; filled = true; }
+    hint.textContent = filled
+      ? 'Title/author suggested from this link — please double check they\'re right.'
+      : 'Couldn\'t find a title/author on this page — please fill them in manually.';
+    regenerateDocNotes();
+    if (filled) keepForm();
+  } catch (e) {
+    hint.textContent = "Couldn't auto-fetch this link (many sites block this) — please fill in title/author manually.";
+  }
+}
+
+// The O&A search CGI expects classic Latin-1 percent-encoding with '+' for spaces
+// (e.g. "Forannán Glórach" -> "Forann%E1n+Gl%F3rach"), not the UTF-8 percent-encoding
+// encodeURIComponent produces. Verified directly against real O&A search URLs.
+function oandaEncode(name) {
+  let out = '';
+  for (const ch of name) {
+    if (ch === ' ') { out += '+'; continue; }
+    if (/[A-Za-z0-9\-_.~]/.test(ch)) { out += ch; continue; }
+    const code = ch.codePointAt(0);
+    out += code <= 0xFF ? '%' + code.toString(16).toUpperCase().padStart(2, '0') : encodeURIComponent(ch);
+  }
+  return out;
+}
+function oandaSearchUrl(name) {
+  return `https://oanda.sca.org//oanda_name.cgi?p=${oandaEncode(name.trim())}`;
+}
+
+// The complex search puts each space-separated word of the name on its own "name pattern"
+// row (up to 10), leaving the rest as blank "armory description" rows. Verified against
+// real 2/3/4-word complex-search URLs.
+function oandaComplexSearchUrl(fullName) {
+  const words = fullName.trim().split(/\s+/).filter(Boolean).slice(0, 10);
+  const rows = [];
+  for (let i = 1; i <= 10; i++) {
+    const word = words[i - 1];
+    rows.push(word
+      ? `w${i}=1&m${i}=name+pattern&p${i}=${oandaEncode(word)}`
+      : `w${i}=1&m${i}=armory+description&p${i}=`);
+  }
+  return `https://oanda.sca.org//oanda_complex.cgi?${rows.join('&')}&l=500&s=score+and+blazon&d=modern&g=disabled&a=disabled&raw=disabled&rs=all+items`;
+}
+function wireOandaSearchHint(inputId) {
+  const input = document.getElementById(inputId);
+  const hint = input.parentElement.querySelector('.oanda-hint');
+  function update() {
+    const name = input.value.trim();
+    if (!name) { hint.innerHTML = ''; return; }
+    const url = oandaComplexSearchUrl(name);
+    hint.innerHTML = `To make sure "${name}" was really registered, check that it shows up in the results of <a href="${url}" target="_blank" rel="noopener">this search</a>.`;
+  }
+  input.addEventListener('input', update);
+  update();
+  return update;
+}
+wireOandaSearchHint('changePreviousName');
+wireOandaSearchHint('currentHoldingName');
+
+function updateNotSureSearch() {
+  const given = document.getElementById('notSureGivenName').value.trim();
+  const byname = document.getElementById('notSureByname').value.trim();
+  const wrap = document.getElementById('notSureSearchWrap');
+  const full = [given, byname].filter(Boolean).join(' ');
+  if (!full) { wrap.innerHTML = ''; return; }
+  const url = oandaComplexSearchUrl(full);
+  wrap.innerHTML = `<a href="${url}" target="_blank" rel="noopener">Check this search</a> and see if "${full}" is any of the results.`;
+}
+['notSureGivenName', 'notSureByname'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateNotSureSearch);
+});
+
+function readFields(blockEl) {
+  const get = cls => blockEl.querySelector(`.${cls}`)?.value.trim() || '';
+  // A citation typed as free text replaces the questions: nothing is read from them.
+  if (blockEl.querySelector('input[value="free"]')?.checked) {
+    return { name: get('f-name'), gender: '', culture: '', date: '', title: '', author: '', url: '', freeCite: get('f-freecite') };
+  }
+  return {
+    name: get('f-name'), gender: get('f-gender'), culture: get('f-culture'),
+    date: get('f-date'), title: get('f-title'), author: get('f-author'), url: get('f-url'), freeCite: ''
+  };
+}
+
+function nameSentence(kind, data) {
+  if (!data.name) return '';
+  const descriptor = [data.gender, data.culture].filter(Boolean).join(' ');
+  const article = articleFor(descriptor || kind);
+  let s = `${data.name} is ${article}`;
+  if (descriptor) s += ` ${descriptor}`;
+  s += ` ${kind}`;
+  if (data.date) s += ` dated to ${data.date}`;
+
+  // Some sources aren't a titled, authored web page — a free-text citation replaces
+  // the structured "in the source X by Y" clause entirely.
+  if (data.freeCite) {
+    const cite = data.freeCite.includes(data.name) ? data.freeCite : `${data.name}: ${data.freeCite}`;
+    return cite.replace(/\.?$/, '.');
+  }
+
+  let titleAuthor = '';
+  if (data.title) titleAuthor += `"${data.title}"`;
+  if (data.author) titleAuthor += `${titleAuthor ? ' ' : ''}by ${data.author}`;
+  const sourceBits = [];
+  if (titleAuthor) sourceBits.push(titleAuthor);
+  if (data.url) sourceBits.push(data.url);
+  if (sourceBits.length) s += ` in the source ${sourceBits.join(', ')}`;
+  return s + '.';
+}
+
+function buildAppealSentence() {
+  const name = document.getElementById('prevSubmitted').value.trim();
+  if (!name) return '';
+  const reason = document.getElementById('appealRejectionReason').value.trim();
+  const month = document.getElementById('returnedMonth').value;
+  const year = normalizeLoarYear(document.getElementById('returnedYear').value.trim());
+  const basis = document.getElementById('appealBasis').value.trim();
+  const monthYear = (month && year) ? `${monthName(month)} ${year}` : '';
+  let s = `Previous submission of ${name} rejected`;
+  if (monthYear) s += ` on the ${monthYear} LOAR`;
+  if (reason) s += ` for ${reason}`;
+  s += '.';
+  const link = buildLoarUrl(year, month);
+  if (link) s += ` ${link}`;
+  if (basis) s += ` We are filing an appeal on the basis of: ${basis}`;
+  return s;
+}
+
+function buildChangeSentence() {
+  const name = document.getElementById('changePreviousName').value.trim();
+  if (!name) return '';
+  const month = document.getElementById('changeAcceptedMonth').value;
+  const year = normalizeLoarYear(document.getElementById('changeAcceptedYear').value.trim());
+  const monthYear = (month && year) ? `${monthName(month)} ${year}` : '';
+  let s = `Previous name of ${name} was accepted`;
+  if (monthYear) s += ` on the ${monthYear} LOAR`;
+  s += '.';
+  const link = buildLoarUrl(year, month);
+  if (link) s += ` ${link}`;
+  return s;
+}
+
+function buildHoldingNameChangeSentence() {
+  const prevName = document.getElementById('prevSubmitted').value.trim();
+  const holdingName = document.getElementById('currentHoldingName').value.trim();
+  if (!prevName && !holdingName) return '';
+  const month = document.getElementById('returnedMonth').value;
+  const year = normalizeLoarYear(document.getElementById('returnedYear').value.trim());
+  const monthYear = (month && year) ? `${monthName(month)} ${year}` : '';
+  const link = buildLoarUrl(year, month);
+
+  const parts = [];
+  if (prevName) {
+    let p = `The previously submitted name of ${prevName} was returned`;
+    if (monthYear) p += ` on the ${monthYear} LOAR`;
+    if (link) p += `, ${link}`;
+    parts.push(p);
+  }
+  if (holdingName) {
+    parts.push(`the holding name of ${holdingName} was registered instead`);
+  }
+  let s = parts.join(prevName && holdingName ? ', and ' : '');
+  s += holdingName ? '; submitter would now like to change this holding name.' : '.';
+  return s;
+}
+
+function buildAppealOrChangeSentence() {
+  const actionType = getEffectiveActionType();
+  if (actionType === 'Appeal') return buildAppealSentence();
+  if (actionType === 'ChangeIfRegistered') return buildChangeSentence();
+  if (actionType === 'ChangeOfHoldingName') return buildHoldingNameChangeSentence();
+  return '';
+}
+
+// --- The name's elements: given names and bynames ---
+// One block of questions per element, made by blockHtml(): gn1 is the first given name,
+// gn2 the second..., byn1 the first byname... "Add another given name" / "Add another
+// byname" under a block adds one more after it; unticking it removes the ones after it.
+// Each block starts with the name and a choice between the structured questions and a
+// citation typed as free text, so someone with a citation ready skips the questions.
+const ORDINAL_WORDS = ['', '', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+function blockLabel(kind, n) {
+  const base = kind === 'gn' ? 'given name' : 'byname';
+  return n === 1 ? capitalize(base) : `${ORDINAL_WORDS[n] || n + 'th'} ${base}`;
+}
+
+function blockHtml(kind, n) {
+  const key = kind + n, isGn = kind === 'gn', first = key === 'gn1';
+  const addId = (isGn ? 'addAnotherGivenName' : 'addAnotherByname') + (n === 1 ? '' : n);
+  const culture = first ? `
+          <div class="field">
+            <label>Language or culture</label>
+            <input type="text" class="f-culture" placeholder="e.g. French, Arabic">
+          </div>` : `
+          <div class="field">
+            <label>Language or culture</label>
+            <input type="text" class="f-culture" readonly>
+            <select class="f-culture-choice" hidden></select>
+            <p class="culture-constrained-note" hidden></p>
+            <label class="pill different-culture-pill" style="width:fit-content; margin-top:6px;">
+              <input type="checkbox" class="use-different-culture">
+              Use a different language or culture
+            </label>
+          </div>
+          <div class="field culture-mix-wrap" id="cultureMixWrap-${key}" hidden>
+            <label id="cultureMixLabel-${key}"></label>
+            <div class="choice-row">
+              <label class="pill"><input type="radio" name="cultureMixAllowed-${key}" value="yes"> Yes</label>
+              <label class="pill"><input type="radio" name="cultureMixAllowed-${key}" value="no"> No / not sure</label>
+            </div>
+          </div>`;
+  const type = isGn ? '' : `
+          <div class="field">
+            <label>Type</label>
+            <select class="byn-type">
+              <option value="">— not specified —</option>
+              <option value="locative">Locative</option>
+              <option value="occupational">Occupational</option>
+              <option value="patronymic">Patronymic</option>
+              <option value="metronymic">Metronymic</option>
+              <option value="descriptive">Descriptive</option>
+              <option value="family surname">Family surname</option>
+              <option value="ethnic">Ethnic/national</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field byn-type-other-wrap" hidden>
+            <label>Specify byname type</label>
+            <input type="text" class="byn-type-other">
+          </div>`;
+  const [titleLabel, authorLabel, urlLabel] = first
+    ? ['Title of source, eg. "The History of Greek Names" or "A Collection Of Byzantine Names From Tax Records"',
+       'Author of source (the name of the writer of the article/book)', 'Source URL']
+    : ['Title of source', 'Author of source', `Source for ${isGn ? 'given name' : 'byname'} — URL`];
+  return `
+      <div class="name-element">
+        <fieldset id="${key}Block"${isGn ? '' : ' style="margin-top:14px;"'}>
+          <legend>${blockLabel(kind, n)}</legend>
+          <div class="field">
+            <label>${isGn ? 'Given name' : 'Byname'}</label>
+            <input type="text" class="f-name">
+          </div>
+          <div class="field choice-row">
+            <label class="pill"><input type="radio" name="citeMode-${key}" value="structured" checked> Help me structure my citation</label>
+            <label class="pill"><input type="radio" name="citeMode-${key}" value="free"> Enter citation as free text</label>
+          </div>${type}
+          <div class="structured-citation">
+          <div class="field">
+            <label>Gender</label>
+            <select class="f-gender">
+              <option value="">— not specified —</option>
+              <option value="masculine">Masculine</option>
+              <option value="feminine">Feminine</option>
+              <option value="neutral">Neutral</option>
+            </select>
+            <p class="gender-note" hidden>Note: this is the gender of the name, not your gender. The College of Heralds does not require that your persona's gender match your own gender. However, the persona must have a plausible name for a historical person, so you can only mix differently-gendered elements in the same name if your name comes from a culture that historically did so.</p>
+            <p class="gender-warning" hidden>If you are mixing masculine and feminine elements in the same name, your name may have grammar issues, depending on the language. Make sure this name comes from a culture which historically might have combined these elements.</p>
+          </div>${culture}
+          <div class="field">
+            <label>Date in source</label>
+            <input type="text" class="f-date" placeholder="e.g. 1250">
+            <p class="date-warning" hidden></p>
+          </div>
+          <div class="field cite-note" hidden>
+            <p>We need to fully cite each source that you used. For example, if you used an article called "1001 Cool Medieval Arabic Names" by Herald McHeraldface that you found on cool-SCA-name-articles dot com, you need to put "1001 Cool Medieval Arabic Names" as the source title, Herald McHeraldface as the source author, and cool-SCA-name-articles dot com as the source URL.</p>
+          </div>
+          <div class="field">
+            <label>${titleLabel}</label>
+            <input type="text" class="f-title">
+          </div>
+          <div class="field">
+            <label>${authorLabel}</label>
+            <input type="text" class="f-author">
+          </div>
+          <div class="field">
+            <label>${urlLabel}</label>
+            <input type="text" class="f-url">
+            <p class="source-fetch-hint" hidden></p>
+          </div>
+          </div>
+          <div class="field free-citation-wrap" hidden>
+            <label>Citation</label>
+            <textarea class="f-freecite" rows="2"></textarea>
+          </div>
+        </fieldset>
+        <div class="field full">
+          <label class="pill" style="width:fit-content;">
+            <input type="checkbox" class="add-another" id="${addId}">
+            Add another ${isGn ? 'given name' : 'byname'}
+          </label>
+        </div>
+      </div>`;
+}
+
+const nameBlocks = { gn: [], byn: [] };
+const blockContainer = kind => document.getElementById(kind === 'gn' ? 'givenNameBlocks' : 'bynameBlocks');
+const allBlocks = () => [...nameBlocks.gn, ...nameBlocks.byn];
+// The blocks whose culture follows the first given name's, in a fixed priority order
+// (see updateCultureConstraints).
+const dependentBlocks = () => allBlocks().slice(1);
+const blockOf = el => allBlocks().find(b => b.wrap.contains(el));
+const isFree = b => b.block.querySelector('input[value="free"]').checked;
+
+function addNameBlock(kind) {
+  const n = nameBlocks[kind].length + 1;
+  const container = blockContainer(kind);
+  container.insertAdjacentHTML('beforeend', blockHtml(kind, n));
+  const wrap = container.lastElementChild;
+  const b = { key: kind + n, kind, n, wrap, block: wrap.querySelector('fieldset') };
+  nameBlocks[kind].push(b);
+  if (b.key !== 'gn1') { syncCulture(b); updateMixLabel(b); updateCultureConstraints(); }
+  return b;
+}
+function removeNameBlocksAfter(kind, n) {
+  while (nameBlocks[kind].length > n) nameBlocks[kind].pop().wrap.remove();
+  const last = nameBlocks[kind][n - 1];
+  if (last) last.wrap.querySelector('.add-another').checked = false;
+  updateCultureConstraints();
+}
+
+function currentBynameType(blockEl) {
+  const select = blockEl.querySelector('.byn-type');
+  const val = select.value;
+  if (!val) return '';
+  return val === 'other' ? blockEl.querySelector('.byn-type-other').value.trim() : val;
+}
+
+// Culture lock: every block after the first given name has its culture follow gn1's,
+// unless the user explicitly opts into a different one, in which case we ask about
+// SENA Appendix C. SENA only allows mixing two cultures total, so once a second culture
+// is established by one block, any other block wanting a different culture must pick
+// between those two. (If the first given name's citation is typed as free text, there
+// is no culture to follow, and each block's is typed in.)
+const gn1Culture = () => isFree(nameBlocks.gn[0]) ? '' : nameBlocks.gn[0].block.querySelector('.f-culture').value.trim();
+
+function syncCulture(b) {
+  const input = b.block.querySelector('.f-culture');
+  const toggle = b.block.querySelector('.use-different-culture');
+  const gn1Free = isFree(nameBlocks.gn[0]);
+  b.block.querySelector('.different-culture-pill').hidden = gn1Free;
+  if (gn1Free) {
+    if (toggle.checked) {
+      toggle.checked = false;
+      document.getElementById(`cultureMixWrap-${b.key}`).hidden = true;
+      document.querySelectorAll(`input[name="cultureMixAllowed-${b.key}"]`).forEach(r => r.checked = false);
+    }
+    b.block.querySelector('.f-culture-choice').hidden = true;
+    input.readOnly = false;
+    input.placeholder = '';
+    return;
+  }
+  if (!toggle.checked) {
+    input.readOnly = true;
+    input.value = gn1Culture();
+    input.placeholder = gn1Culture() ? '' : "Fill in the given name's culture first";
+  }
+}
+function updateMixLabel(b) {
+  const label = document.getElementById(`cultureMixLabel-${b.key}`);
+  const c1 = gn1Culture() || 'the first given name\'s culture';
+  const c2 = b.block.querySelector('.f-culture').value.trim() || 'this culture';
+  label.innerHTML = `Is mixing ${c1} and ${c2} allowed as per ${SENA_C_LINK}?`;
+}
+function differentCultureChanged(b) {
+  const toggle = b.block.querySelector('.use-different-culture');
+  document.getElementById(`cultureMixWrap-${b.key}`).hidden = !toggle.checked;
+  if (!toggle.checked) {
+    b.block.querySelector('.f-culture-choice').hidden = true;
+    document.querySelectorAll(`input[name="cultureMixAllowed-${b.key}"]`).forEach(r => r.checked = false);
+  }
+  syncCulture(b);
+  updateMixLabel(b);
+  updateCultureConstraints();
+}
+
+// Enforce "at most 2 cultures total": whichever dependent block first sets a distinct
+// alternate culture defines it freely; any other block wanting to differ from the base
+// culture must then choose between the base culture and that established alternate.
+function updateCultureConstraints() {
+  if (!nameBlocks.gn.length) return;
+  const cultureA = gn1Culture();
+  let cultureB = '';
+  let definingKey = '';
+  for (const { key, block } of dependentBlocks()) {
+    const toggle = block.querySelector('.use-different-culture');
+    const input = block.querySelector('.f-culture');
+    if (toggle.checked && input.value.trim() && input.value.trim() !== cultureA) {
+      cultureB = input.value.trim();
+      definingKey = key;
+      break;
+    }
+  }
+
+  dependentBlocks().forEach(({ key, block }) => {
+    const toggle = block.querySelector('.use-different-culture');
+    const input = block.querySelector('.f-culture');
+    const select = block.querySelector('.f-culture-choice');
+    const note = block.querySelector('.culture-constrained-note');
+    if (!toggle.checked || key === definingKey || !cultureB) {
+      select.hidden = true;
+      note.hidden = true;
+      if (toggle.checked) input.readOnly = false;
+      return;
+    }
+    // Constrained: must pick between the base culture and the established alternate.
+    input.readOnly = true;
+    select.hidden = false;
+    select.innerHTML = `<option value="${cultureA}">${cultureA}</option><option value="${cultureB}">${cultureB}</option>`;
+    if (![cultureA, cultureB].includes(input.value.trim())) input.value = cultureB;
+    select.value = input.value.trim();
+    note.hidden = false;
+    note.textContent = `Rules don't permit mixing more than two cultures/languages — choose between ${cultureA} and ${cultureB}.`;
+  });
+}
+
+function cultureMixSentence(b) {
+  const toggle = b.block.querySelector('.use-different-culture');
+  if (!toggle || !toggle.checked) return '';
+  const baseCulture = gn1Culture();
+  const thisCulture = b.block.querySelector('.f-culture').value.trim();
+  const allowed = document.querySelector(`input[name="cultureMixAllowed-${b.key}"]:checked`)?.value;
+  if (allowed === 'yes' && baseCulture && thisCulture && thisCulture !== baseCulture) {
+    return `${baseCulture} and ${thisCulture} can be mixed as per SENA Appendix C.`;
+  }
+  return '';
+}
+
+// Structured questions or free text: whichever side is now hidden is cleared, so a
+// stale value can't reach the PDF.
+function citeModeChanged(b) {
+  const free = isFree(b);
+  b.block.querySelector('.structured-citation').hidden = free;
+  b.block.querySelector('.free-citation-wrap').hidden = !free;
+  if (free) {
+    b.block.querySelectorAll('.structured-citation input, .structured-citation select').forEach(el => {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+      else if (!el.readOnly && !el.classList.contains('f-culture-choice')) el.value = '';
+    });
+    if (b.key !== 'gn1') differentCultureChanged(b);
+  } else {
+    b.block.querySelector('.f-freecite').value = '';
+  }
+  if (b.key === 'gn1') dependentBlocks().forEach(d => { syncCulture(d); updateMixLabel(d); });
+  updateCultureConstraints();
+}
+
+const structuredDocsEl = document.getElementById('structuredDocsWrap');
+structuredDocsEl.addEventListener('input', e => {
+  const b = blockOf(e.target);
+  if (!b || !e.target.classList.contains('f-culture')) return;
+  if (b.key === 'gn1') dependentBlocks().forEach(d => { syncCulture(d); updateMixLabel(d); });
+  else updateMixLabel(b);
+  updateCultureConstraints();
+});
+structuredDocsEl.addEventListener('change', e => {
+  const t = e.target, b = blockOf(t);
+  if (!b) return;
+  if (t.classList.contains('add-another')) {
+    if (!t.checked) removeNameBlocksAfter(b.kind, b.n);
+    else if (b === nameBlocks[b.kind][nameBlocks[b.kind].length - 1]) addNameBlock(b.kind);
+  } else if (t.classList.contains('use-different-culture')) {
+    differentCultureChanged(b);
+  } else if (t.classList.contains('f-culture-choice')) {
+    b.block.querySelector('.f-culture').value = t.value;
+    updateMixLabel(b);
+  } else if (t.classList.contains('byn-type')) {
+    b.block.querySelector('.byn-type-other-wrap').hidden = t.value !== 'other';
+    if (t.value !== 'other') b.block.querySelector('.byn-type-other').value = '';
+  } else if (t.classList.contains('f-url')) {
+    tryAutofillSource(b.block);
+  } else if (t.name === `citeMode-${b.key}`) {
+    citeModeChanged(b);
+  }
+});
+
+addNameBlock('gn');
+addNameBlock('byn');
+const gn1Block = nameBlocks.gn[0].block;
+
+// --- The pattern: SENA asks not only that each element existed, but that they are put
+// together in a historical way ("double given name + patronymic byname").
+const patternWrap = document.getElementById('patternWrap');
+// The given names are counted once added; a byname once it has a name or a type (the
+// first byname's block is always there).
+const countedBynames = () => nameBlocks.byn.filter(b => b.n > 1 || b.block.querySelector('.f-name').value.trim() || currentBynameType(b.block));
+function namePattern() {
+  const g = nameBlocks.gn.length;
+  const parts = [{ 1: 'given name', 2: 'double given name', 3: 'triple given name' }[g] || `${g} given names`];
+  countedBynames().forEach(b => parts.push(bynameKindPhrase(currentBynameType(b.block))));
+  return parts.join(' + ');
+}
+// The name's language(s), as typed in its blocks.
+const nameCultures = () => [...new Set(allBlocks().map(b => readFields(b.block).culture).filter(Boolean))].join(' and ');
+
+function updateDynamicLabels() {
+  const pattern = namePattern();
+  const cultures = nameCultures();
+  patternWrap.hidden = nameBlocks.gn.length === 1 && !countedBynames().length;
+  document.getElementById('patternLabel').innerHTML =
+    `In order to register a name, we need to show not just that the individual names you're using ` +
+    `existed historically, but also that you're using a historical pattern to construct the name. ` +
+    `You can check ${SENA_A_LINK} for a list of the patterns that don't require further evidence. ` +
+    `Is ${pattern} allowed${cultures ? ' in ' + cultures : ''}?`;
+  document.getElementById('patternEvidenceWrap').hidden =
+    document.querySelector('input[name="patternAllowed"]:checked')?.value !== 'evidence';
+
+  // Three or more given names (or bynames) only where that culture is shown to use them.
+  const many = (id, count, words) => {
+    const el = document.getElementById(id);
+    el.hidden = count < 3;
+    el.innerHTML = count < 3 ? '' :
+      `In order to have ${count} ${words}, this must be a documented pattern for this language/culture. See ${SENA_A_LINK}`;
+  };
+  many('manyGivenNamesWarning', nameBlocks.gn.length, 'given names');
+  many('manyBynamesWarning', nameBlocks.byn.length, 'bynames');
+
+  // The notes about gender and about citing sources, once: in the first block whose
+  // questions are showing.
+  const firstStructured = allBlocks().find(b => !isFree(b));
+  allBlocks().forEach(b => {
+    b.block.querySelector('.gender-note').hidden = b !== firstStructured;
+    b.block.querySelector('.cite-note').hidden = b !== firstStructured;
+  });
+
+  // Masculine and feminine elements in one name: warned under each element that
+  // differs from one before it.
+  const seen = new Set();
+  allBlocks().forEach(b => {
+    const gender = isFree(b) ? '' : b.block.querySelector('.f-gender').value;
+    const opposite = { masculine: 'feminine', feminine: 'masculine' }[gender];
+    b.block.querySelector('.gender-warning').hidden = !(opposite && seen.has(opposite));
+    if (gender) seen.add(gender);
+  });
+}
+
+function patternSentence() {
+  if (patternWrap.hidden) return '';
+  const pattern = namePattern();
+  const inCultures = nameCultures() ? ` in ${nameCultures()}` : '';
+  const answer = document.querySelector('input[name="patternAllowed"]:checked')?.value;
+  if (answer === 'yes') return `${capitalize(pattern)} is allowed${inCultures} per SENA Appendix A.`;
+  const evidence = document.getElementById('patternEvidence').value.trim();
+  if (answer === 'evidence' && evidence) return `As evidence for the pattern of ${pattern}${inCultures}, we present: ${evidence}`;
+  return '';
+}
+
+// --- Date compatibility: SENA requires name elements documented within 500 years of
+// each other, tightening to 300 years when the elements mix two different cultures/
+// languages, with 1650 as the latest allowable date for any of them. A date documented
+// only to a century (rather than an exact year) gets the benefit of the doubt — SCA rules
+// let you treat it as anywhere in that century, so it's flagged incompatible only if its
+// WHOLE range falls outside the window, not just its center point.
+function ordinalSuffix(n) {
+  const j = n % 10, k = n % 100;
+  if (j === 1 && k !== 11) return 'st';
+  if (j === 2 && k !== 12) return 'nd';
+  if (j === 3 && k !== 13) return 'rd';
+  return 'th';
+}
+function formatYear(y) {
+  return y < 0 ? `${-y} BCE` : String(y);
+}
+function normalizeEra(token) {
+  if (!token) return null;
+  const t = token.toLowerCase().replace(/\./g, '');
+  if (t === 'bc' || t === 'bce') return 'BCE';
+  if (t === 'ad' || t === 'ce') return 'CE';
+  return null;
+}
+
+// Returns { lo, hi, label } — a point date has lo === hi. Returns null if unparseable
+// (in which case that field is just quietly skipped, same as leaving it blank).
+function parseHistoricalDate(raw) {
+  if (!raw) return null;
+  let s = raw.trim().replace(/^(circa|c\.?a?\.?)\s*/i, '');
+
+  const centMatch = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s*century\s*(b\.?c\.?e?\.?|a\.?d\.?|c\.?e\.?)?/i);
+  if (centMatch) {
+    const n = parseInt(centMatch[1], 10);
+    const era = normalizeEra(centMatch[2]) || 'CE';
+    if (era === 'BCE') {
+      const lo = -(100 * n), hi = -(100 * (n - 1) + 1);
+      return { lo, hi, label: `${n}${ordinalSuffix(n)} century BCE (${formatYear(hi)}-${formatYear(lo)})` };
+    }
+    const lo = (n - 1) * 100, hi = lo + 99;
+    return { lo, hi, label: `${n}${ordinalSuffix(n)} century (${lo}-${hi})` };
+  }
+
+  const yearMatch = s.match(/(\d{1,4})\s*(b\.?c\.?e?\.?|a\.?d\.?|c\.?e\.?)?/i);
+  if (yearMatch) {
+    let y = parseInt(yearMatch[1], 10);
+    const era = normalizeEra(yearMatch[2]);
+    if (era === 'BCE') y = -y;
+    const label = era ? formatYear(y) + (era === 'CE' ? ' CE' : '') : String(y);
+    return { lo: y, hi: y, label };
+  }
+  return null;
+}
+
+const DATE_CUTOFF = 1650;
+
+function activeDateEntries() {
+  return allBlocks()
+    .map(({ kind, n, block }) => {
+      const dateRaw = readFields(block).date;
+      return {
+        block, label: blockLabel(kind, n),
+        name: block.querySelector('.f-name').value.trim(),
+        dateRaw,
+        parsed: parseHistoricalDate(dateRaw),
+        culture: readFields(block).culture
+      };
+    })
+    .filter(e => e.name || e.dateRaw);
+}
+
+function updateDateValidation() {
+  allBlocks().forEach(({ block }) => {
+    block.querySelector('.f-date').classList.remove('field-error');
+    const msgEl = block.querySelector('.date-warning');
+    msgEl.hidden = true;
+    msgEl.textContent = '';
+    msgEl.className = 'date-warning';
+  });
+
+  if (getEffectiveNameType() === 'Household') return;
+
+  const dated = activeDateEntries().filter(e => e.parsed);
+  if (!dated.length) return;
+
+  dated.forEach(entry => {
+    const msgEl = entry.block.querySelector('.date-warning');
+    const label = entry.label;
+    const isRanged = entry.parsed.lo !== entry.parsed.hi;
+    const others = dated.filter(e => e !== entry);
+
+    // With no other dated element yet, show the generic (same-culture, 500yr) window as
+    // an FYI. With others present, compute the real window from their actual date(s)/culture(s).
+    let lo, hi, otherDesc;
+    if (others.length) {
+      lo = -Infinity; hi = Infinity;
+      others.forEach(other => {
+        const threshold = (entry.culture && other.culture && entry.culture !== other.culture) ? 300 : 500;
+        lo = Math.max(lo, other.parsed.lo - threshold);
+        hi = Math.min(hi, other.parsed.hi + threshold);
+      });
+      otherDesc = others.length === 1
+        ? `a ${others[0].label.toLowerCase()} dated ${others[0].parsed.label}`
+        : 'the other name elements';
+    } else {
+      lo = entry.parsed.lo - 500;
+      hi = entry.parsed.hi + 500;
+      otherDesc = 'another name element';
+    }
+    hi = Math.min(hi, DATE_CUTOFF);
+
+    const compatible = entry.parsed.hi >= lo && entry.parsed.lo <= hi;
+    const range = `${formatYear(lo)}-${formatYear(hi)}`;
+
+    if (others.length && !compatible) {
+      entry.block.querySelector('.f-date').classList.add('field-error');
+      msgEl.hidden = false;
+      msgEl.className = 'date-warning date-error';
+      msgEl.textContent = `${label} must be dated within ${range} for compatibility with ${otherDesc}.`;
+    } else if (isRanged) {
+      msgEl.hidden = false;
+      msgEl.className = 'date-warning date-info';
+      const rangeSuffix = others.length ? '' : ` dated ${range}`;
+      msgEl.textContent = `Documented only to ${entry.parsed.label} — SCA rules let you treat this as dated anywhere in that range, making it compatible with ${otherDesc}${rangeSuffix}.`;
+    }
+  });
+}
+
+function getEffectiveNameType() {
+  return streamlinedSubmission?.nameType || document.querySelector('input[name="nameType"]:checked')?.value;
+}
+function getEffectiveActionType() {
+  return streamlinedSubmission?.actionType || document.querySelector('input[name="actionType"]:checked')?.value;
+}
+
+const householdDocsWrap = document.getElementById('householdDocsWrap');
+const structuredDocsWrap = document.getElementById('structuredDocsWrap');
+const extraNotesWrap = document.getElementById('extraNotesWrap');
+const docNotesEl = document.getElementById('docNotes');
+
+function updateDocumentationMode() {
+  const isHousehold = getEffectiveNameType() === 'Household';
+  householdDocsWrap.hidden = !isHousehold;
+  structuredDocsWrap.hidden = isHousehold;
+  extraNotesWrap.hidden = isHousehold;
+  regenerateDocNotes();
+}
+
+// The name being submitted. A household's is typed in; any other is the given name(s)
+// and byname(s) put together. (In the Form Filler this went into "Society Name" for a
+// primary name; here it is the same for every type, and the walkthrough decides which
+// box on the form it goes in.)
+function submittedName() {
+  if (getEffectiveNameType() === 'Household') return document.getElementById('nameSubmitted').value.trim();
+  return allBlocks().map(b => b.block.querySelector('.f-name').value.trim()).filter(Boolean).join(' ');
+}
+
+function updateSubmittedNameConfirm() {
+  const name = submittedName();
+  const wrap = document.getElementById('submittedNameConfirmWrap');
+  wrap.hidden = !name;
+  document.getElementById('submittedNameText').textContent = name;
+}
+
+function regenerateDocNotes() {
+  updateDynamicLabels();
+  updateDateValidation();
+  const paragraphs = [];
+
+  // Appeal/Change context applies regardless of name type, including Household.
+  const contextSentence = buildAppealOrChangeSentence();
+  if (contextSentence) paragraphs.push(contextSentence);
+
+  if (getEffectiveNameType() === 'Household') {
+    const householdText = document.getElementById('householdNotes').value.trim();
+    if (householdText) paragraphs.push(householdText);
+    docNotesEl.value = paragraphs.join('\n\n');
+    updateSubmittedNameConfirm();
+    return;
+  }
+
+  const givenNameSentences = [];
+  nameBlocks.gn.forEach(b => {
+    const sentence = nameSentence('given name', readFields(b.block));
+    if (sentence) givenNameSentences.push(sentence);
+    const mix = cultureMixSentence(b);
+    if (mix) givenNameSentences.push(mix);
+  });
+  if (givenNameSentences.length) paragraphs.push(givenNameSentences.join(' '));
+
+  const bynameSentences = [];
+  nameBlocks.byn.forEach(b => {
+    const sentence = nameSentence(bynameKindPhrase(currentBynameType(b.block)), readFields(b.block));
+    if (sentence) bynameSentences.push(sentence);
+    const mix = cultureMixSentence(b);
+    if (mix) bynameSentences.push(mix);
+  });
+  if (bynameSentences.length) paragraphs.push(bynameSentences.join(' '));
+
+  const pattern = patternSentence();
+  if (pattern) paragraphs.push(pattern);
+
+  const extra = document.getElementById('extraNotes').value.trim();
+  if (extra) paragraphs.push(extra);
+
+  docNotesEl.value = paragraphs.join('\n\n');
+  updateSubmittedNameConfirm();
+}
+
+document.getElementById('nameForm').addEventListener('input', regenerateDocNotes);
+document.getElementById('nameForm').addEventListener('change', regenerateDocNotes);
+document.querySelectorAll('input[name="nameType"]').forEach(r => r.addEventListener('change', updateDocumentationMode));
+regenerateDocNotes();
+updateDocumentationMode();
+
+// "No preference" is mutually exclusive with the specific preferences, and picking
+// several specifics at once is legal but usually a mistake worth flagging.
+const priorityBoxes = Array.from(document.querySelectorAll('input[name="priority"]'));
+priorityBoxes.forEach(box => {
+  box.addEventListener('change', () => {
+    if (box.value === 'none' && box.checked) {
+      priorityBoxes.forEach(other => { if (other !== box) other.checked = false; });
+    } else if (box.value !== 'none' && box.checked) {
+      const noneBox = priorityBoxes.find(b => b.value === 'none');
+      if (noneBox) noneBox.checked = false;
+    }
+    updatePriorityWarning();
+  });
+});
+function updatePriorityWarning() {
+  const chosen = priorityBoxes.filter(b => b.checked && b.value !== 'none').length;
+  const warn = document.getElementById('priorityMultiWarning');
+  if (warn) warn.hidden = chosen < 2;
+}
+updatePriorityWarning();
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Reset the whole form? Everything you\'ve entered will be cleared.')) return;
+  document.getElementById('nameForm').reset();
+  document.querySelectorAll('.sub-choice').forEach(el => el.hidden = true);
+  document.getElementById('previousSubmissionWrap').hidden = true;
+  nameTypeFieldset.hidden = true;
+  actionTypeFieldset.hidden = true;
+  authenticQuestionsWrap.hidden = true;
+  holdingNamePreferenceWrap.hidden = true;
+  acceptFollowingWrap.hidden = true;
+  preferenceDetailWrap.hidden = true;
+  removeNameBlocksAfter('gn', 1);
+  removeNameBlocksAfter('byn', 1);
+  document.querySelectorAll('.byn-type-other-wrap').forEach(el => el.hidden = true);
+  document.querySelectorAll('.culture-mix-wrap').forEach(el => el.hidden = true);
+  document.querySelectorAll('.use-different-culture').forEach(el => el.checked = false);
+  document.querySelectorAll('.f-culture-choice').forEach(el => el.hidden = true);
+  document.querySelectorAll('.culture-constrained-note').forEach(el => el.hidden = true);
+  document.querySelectorAll('.date-warning').forEach(el => { el.hidden = true; el.textContent = ''; el.className = 'date-warning'; });
+  document.querySelectorAll('.f-date').forEach(el => el.classList.remove('field-error'));
+  document.querySelectorAll('.source-fetch-hint').forEach(el => { el.hidden = true; el.textContent = ''; });
+  document.getElementById('returnedLoarLinkWrap').innerHTML = '';
+  document.getElementById('changeLoarLinkWrap').innerHTML = '';
+  restrictActionTypeOptions(false);
+  document.getElementById('nameTypeIntro').hidden = true;
+  applyNameTypeLabels(NAME_TYPE_LABELS.default);
+  document.getElementById('patternEvidenceWrap').hidden = true;
+  allBlocks().forEach(b => {
+    if (b.key !== 'gn1') syncCulture(b);
+    b.block.querySelector('.f-culture').value = '';
+  });
+  streamlinedSubmission = null;
+  updateDocumentationMode();
+  document.querySelectorAll('.byname-explainer').forEach(d => d.open = false);
+  document.querySelectorAll('.structured-citation').forEach(el => { el.hidden = false; });
+  document.querySelectorAll('.free-citation-wrap').forEach(el => { el.hidden = true; });
+  updatePriorityWarning();
+  // ...and forget what was kept in this browser.
+  keepForm();
+});
+
+// --- Kept in this browser as you type -------------------------------------------
+// Everything typed or ticked is saved after every change, and put back when the page
+// is opened again, so a reload (or closing the tab) loses nothing. Two things are kept:
+//  * FORM_KEY: each box's contents, to put the page back as it was;
+//  * ANSWERS_KEY: the answers for the name form, worked out as the Form Filler worked
+//    them out for its PDF. The walkthrough (../, the same site, so it can read them)
+//    fills them in on the chosen kingdom's name form with namefill.js.
+// "Reset form" clears both.
+const FORM_KEY = 'nameFormTool';
+const ANSWERS_KEY = 'submissionsName';
+const nameForm = document.getElementById('nameForm');
+let restoring = false;
+
+// The boxes worth keeping: not the documentation (it is written from the rest), the
+// hidden holding-name box (it follows a tick further down) or the culture pickers
+// (they follow the culture boxes).
+const keptBoxes = () => Array.from(nameForm.querySelectorAll('input, select, textarea'))
+  .filter(el => el.type !== 'hidden' && el.id !== 'docNotes' && el.id !== 'noHoldingName' && !el.classList.contains('f-culture-choice'));
+// A name for each box that stays the same from one visit to the next.
+function boxKey(el) {
+  if (el.id) return '#' + el.id;
+  if (el.type === 'radio') return 'radio:' + el.name;
+  if (el.type === 'checkbox' && el.name) return 'tick:' + el.name + ':' + el.value;
+  return '#' + el.parentElement.closest('[id]').id + ' .' + el.classList[0];
+}
+
+function collectAnswers() {
+  const v = id => document.getElementById(id).value.trim();
+  const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+  const nameType = getEffectiveNameType() || '';
+  const actionType = getEffectiveActionType() || '';
+  const pref = picked('pref') || 'necessary';
+  const month = v('returnedMonth'), year = normalizeLoarYear(v('returnedYear'));
+  return {
+    v: 1,
+    name: submittedName(),
+    nameType,
+    nameTypeOther: nameType === 'Other' ? v('nameTypeOtherText') : '',
+    actionType,                    // New, Resubmission, Appeal, ChangeIfRegistered, ChangeOfHoldingName or Other
+    actionOther: actionType === 'Other' ? v('actionOtherText') : '',
+    resubmission: actionType === 'Resubmission' ? picked('resub') : '',        // Kingdom or Laurel
+    change: actionType === 'ChangeIfRegistered' ? picked('change') : '',       // Release, Retain or RetainWithPermission
+    previousName: actionType === 'ChangeIfRegistered' ? v('changePreviousName') : '',
+    previouslySubmitted: v('prevSubmitted'),
+    kingdomFrom: v('kingdomFrom'),
+    dateReturned: month && year ? `${monthName(month)} ${year}` : '',
+    documentation: docNotesEl.value.trim(),
+    preference: pref,              // notAccept, necessary, authentic or acceptFollowing
+    acceptChanges: pref === 'acceptFollowing' ? v('acceptFollowingText') : '',
+    priorities: pref === 'notAccept' ? [] : Array.from(document.querySelectorAll('input[name="priority"]:checked')).map(b => b.value).filter(p => p !== 'none'),
+    preserve: v('prioritySpecify'),
+    gender: pref === 'notAccept' ? '' : picked('gender'),
+    authenticFor: pref === 'authentic' ? [v('authenticCentury'), v('authenticCulture')].filter(Boolean).join(' ') : '',
+    noHoldingName: pref === 'notAccept' && document.getElementById('noHoldingNamePreference').checked,
+  };
+}
+
+function keepForm() {
+  if (restoring) return;
+  const kept = {};
+  keptBoxes().forEach(el => {
+    if (el.type === 'radio') { if (el.checked && !el.defaultChecked) kept[boxKey(el)] = el.value; }
+    else if (el.type === 'checkbox') { if (el.checked) kept[boxKey(el)] = true; }
+    else if (el.value) kept[boxKey(el)] = el.value;
+  });
+  try {
+    if (Object.keys(kept).length) {
+      localStorage.setItem(FORM_KEY, JSON.stringify(kept));
+      localStorage.setItem(ANSWERS_KEY, JSON.stringify(collectAnswers()));
+    } else {
+      localStorage.removeItem(FORM_KEY);
+      localStorage.removeItem(ANSWERS_KEY);
+    }
+  } catch (e) { /* private window, or storage full: just not kept */ }
+}
+
+// Put each box back in page order, telling the page about each as if it had been typed
+// or clicked, so the questions that depend on an answer open up before their own
+// answers are put back.
+function restoreForm() {
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem(FORM_KEY)); } catch (e) { return; }
+  if (!kept) return;
+  restoring = true;
+  try {
+    const done = new Set();
+    let todo;
+    while ((todo = keptBoxes().filter(el => !done.has(el))).length) todo.forEach(el => {
+      done.add(el);
+      const key = boxKey(el);
+      if (el.type === 'radio') {
+        if (kept[key] === el.value && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      } else if (el.type === 'checkbox') {
+        if (!!kept[key] !== el.checked) { el.checked = !!kept[key]; el.dispatchEvent(new Event('change', { bubbles: true })); }
+      } else if (key in kept && el.value !== kept[key]) {
+        el.value = kept[key];
+        el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      }
+    });
+  } finally { restoring = false; }
+  updateCultureConstraints();
+  updatePriorityWarning();
+  updateDocumentationMode();
+}
+
+restoreForm();
+nameForm.addEventListener('input', keepForm);
+nameForm.addEventListener('change', keepForm);
+</script>
+<!-- The PDF: the chosen kingdom's name form, filled in from the answers above
+     (../namefill.js, as the walkthrough fills it), previewed as you type on a
+     wide screen and downloaded with the button. It is left fillable, for the
+     submitter's details. The list of kingdoms is Shieldpainter's (its
+     core/forms.js), whose kingdom_forms/ also holds the forms; for testing
+     against a local Shieldpainter: ?shieldpainter=http://localhost:8768/ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script type="module">
+import { nameFormDoc, fileNamePart } from '../namefill.js?v=2';   // (the same number as in ../index.html)
+
+const params = new URLSearchParams(location.search);
+const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/preview/').replace(/\/?$/, '/');
+const KINGDOM_STORE = 'submissionsKingdom';   // (shared with the walkthrough)
+const kingdomBox = document.getElementById('kingdom');
+const generateBtn = document.getElementById('generateBtn');
+const status = document.getElementById('status');
+const frame = document.getElementById('previewFrame');
+const previewStatus = document.getElementById('previewStatus');
+
+let KINGDOMS = [];
+try { ({ KINGDOMS } = await import(SHIELDPAINTER + 'core/forms.js')); }
+catch (err) { console.error(err); previewStatus.textContent = 'Preview unavailable: ' + err.message; }
+let saved = null;
+try { saved = localStorage.getItem(KINGDOM_STORE); } catch (e) { /* private window */ }
+KINGDOMS.forEach(k => kingdomBox.add(new Option(k.name, k.id, false, k.id === saved)));
+const pick = () => KINGDOMS.find(k => k.id === kingdomBox.value) || null;
+
+async function filledPdfBytes() {
+  const doc = await nameFormDoc(SHIELDPAINTER, pick(), collectAnswers());
+  return doc.save({ updateFieldAppearances: false });
+}
+
+function getMissingFieldWarnings() {
+  const missing = [];
+  const nameType = getEffectiveNameType();
+  const actionType = getEffectiveActionType();
+
+  if (!nameType) missing.push('Name Type (Primary / Alternate / Household / Other)');
+  if (!actionType) missing.push('Action Type (New / Resubmission / Change / etc.)');
+
+  if (nameType === 'Household') {
+    if (!document.getElementById('householdNotes').value.trim()) missing.push('Household name documentation notes');
+  } else if (nameType) {
+    if (!nameBlocks.gn[0].block.querySelector('.f-name').value.trim()) missing.push('Given name');
+  }
+  if (document.querySelector('.f-date.field-error')) {
+    missing.push('the date conflict(s) flagged in red above');
+  }
+  return missing;
+}
+
+generateBtn.addEventListener('click', async () => {
+  const k = pick();
+  if (!k) return;
+  const missing = getMissingFieldWarnings();
+  if (missing.length) {
+    const proceed = confirm(
+      "This looks unfinished — you haven't filled in:\n\n" +
+      missing.map(m => `• ${m}`).join('\n') +
+      '\n\nDownload anyway?'
+    );
+    if (!proceed) return;
+  }
+
+  status.className = 'status';
+  status.textContent = 'Filling PDF…';
+  try {
+    const outBytes = await filledPdfBytes();
+    const url = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    // Named for the name being submitted: alys_smyth_name_form.pdf
+    const name = fileNamePart(collectAnswers().name);
+    a.href = url;
+    a.download = (name ? `${name}_` : '') + 'name_form.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    status.textContent = 'Downloaded.';
+    status.className = 'status ok';
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Something went wrong generating the PDF: ' + err.message;
+    status.className = 'status err';
+  }
+});
+
+// --- Live preview (desktop only) ---
+const isDesktop = () => window.matchMedia('(min-width: 900px)').matches;
+let previewUrl = null, previewTimer = null, previewRun = 0;
+async function updatePreview() {
+  if (!isDesktop() || !pick()) return;
+  const run = ++previewRun;
+  try {
+    const bytes = await filledPdfBytes();
+    if (run !== previewRun) return;     // (a newer preview is on its way)
+    const newUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    frame.src = newUrl;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = newUrl;
+    previewStatus.textContent = '';
+  } catch (err) {
+    console.error(err);
+    previewStatus.textContent = 'Preview unavailable: ' + err.message;
+  }
+}
+function debouncedUpdatePreview() {
+  if (!isDesktop()) return;
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updatePreview, 400);
+}
+
+function kingdomChanged() {
+  const k = pick();
+  generateBtn.disabled = !k;
+  if (k) { try { localStorage.setItem(KINGDOM_STORE, k.id); } catch (e) { /* not kept */ } }
+  else { frame.removeAttribute('src'); }
+  debouncedUpdatePreview();
+}
+kingdomBox.addEventListener('change', kingdomChanged);
+nameForm.addEventListener('input', debouncedUpdatePreview);
+nameForm.addEventListener('change', debouncedUpdatePreview);
+document.getElementById('resetBtn').addEventListener('click', debouncedUpdatePreview);
+window.addEventListener('resize', debouncedUpdatePreview);
+kingdomChanged();
+</script>
+</body>
+</html>

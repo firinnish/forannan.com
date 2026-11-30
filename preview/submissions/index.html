@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heraldry Submissions Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #111; --ink-lt: #4a4238; --link: #1b3f8f; --card: rgba(255, 252, 244, 0.78); --line: #b9a57f; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font-family: 'Open Sans', Arial, sans-serif; line-height: 1.55;
+    background: #d9c6a2 url("/parchment.webp") center / cover fixed;
+  }
+  main { width: min(100%, 860px); margin: 0 auto; padding: 2rem 16px 4rem; }
+  h1, h2 { font-family: 'Uncial Antiqua', 'Kells SD', serif; font-weight: 400; line-height: 1.15; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 1.2rem; }
+  h2 { font-size: clamp(1.3rem, 3.4vw, 1.8rem); margin: 0 0 0.6rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.3rem; margin: 0 0 1.2rem; }
+  a { color: var(--link); }
+  .home { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  .muted { color: var(--ink-lt); }
+  .design { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
+  .design .shield { width: 180px; flex: none; }
+  .design .shield svg { width: 100%; height: auto; display: block; }
+  .design .details { flex: 1 1 260px; }
+  .blazon { font-style: italic; font-size: 1.05rem; margin: 0 0 0.8rem; }
+  label { font-weight: 600; }
+  select { font: inherit; padding: 4px 6px; margin: 0.3rem 0.6rem 0.6rem 0; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #5b4f8a; background: #5b4f8a; color: #fff; cursor: pointer; }
+  button[disabled] { opacity: 0.5; cursor: default; }
+  .note { font-size: 0.9rem; color: var(--ink-lt); }
+  .field { margin: 0 0 0.9rem; }
+  .field input, .field textarea { font: inherit; width: 100%; padding: 4px 6px; box-sizing: border-box; }
+  .field p { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-lt); }
+  .choice { display: block; font-weight: 400; margin: 0 0 0.4rem; }
+  .sub { margin: 0 0 10px 26px; }
+  .sub p { font-size: 0.85em; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="/">← forannan.com</a>
+  <h1>Heraldry Submissions Tools</h1>
+
+  <!-- The maintainer's text (November 2026), as written. -->
+  <section>
+    <p>I created these tools to take headaches out of the submissions process. They will help you find the right links, create your device image, do a Complex Search for conflicting heraldry, document your name, create a correctly-filled out PDF, and figure out where to send it. They cannot yet conflict-check for you, help you pick a name, or ensure your submission is compliant with SCA rules.</p>
+    <p>You can use <a href="https://shieldpainter.forannan.com/preview/apps/search/">Shieldpainter</a> (and, if you're Atlantian, the <a href="https://formfiller.forannan.com/">Name Form Filler</a>) as standalone tools, or use this page for a walkthrough of the entire process.</p>
+  </section>
+
+  <!-- First, so that needing a herald is no surprise at the end (from a
+       user's feedback). The note is the maintainer's. -->
+  <section id="heraldSection">
+    <h2>Consulting Herald</h2>
+    <p>In some kingdoms, you are required to have a warranted consulting herald for a submission. These tools can help you do a lot of the process yourself, but you will very likely still need a herald to do a conflict check. In most cases, you can either ask for help online (try an SCA-related discord server or the SCA Unofficial Heraldic Consultation Facebook group) or your local Baronial herald will be happy to help. The form also asks for a consulting herald's name so that they can assist in contacting you if there are any issues during the submission process. If you do not yet have a consulting herald, I do not recommend filling out the paperwork yet, but you can still use Shieldpainter to get some ideas to bring to your herald for discussion.</p>
+    <div class="field">
+      <label for="consultingHerald">Herald's SCA name</label>
+      <input type="text" id="consultingHerald">
+      <p>This is the name of a <b>warranted</b> herald who is helping you with your submission. You can leave this blank if you're not sure yet, and let them fill in their own name once you find a herald.</p>
+    </div>
+    <div class="field">
+      <label for="heraldContact">Herald's E-mail/Phone</label>
+      <input type="text" id="heraldContact">
+      <p>If you're not sure the best way to contact your herald, leave this blank and let them fill it in.</p>
+    </div>
+  </section>
+
+  <!-- What is being submitted: the rest of the page follows the answer. -->
+  <section id="whatSection">
+    <p>If you'd like to read the official rules on what sort of things you can register, they're in the Administrative Handbook, <a href="https://heraldry.sca.org/admin.html#I.B" target="_blank" rel="noopener">here</a>.</p>
+    <h2>What would you like to submit?</h2>
+    <label class="choice"><input type="radio" name="what" value="name"> name only</label>
+    <label class="choice"><input type="radio" name="what" value="armory"> armory only</label>
+    <label class="choice"><input type="radio" name="what" value="both"> name and armory</label>
+  </section>
+
+  <section data-for="name" hidden>
+    <p>Step one is to select a name. I don't currently have any tools to help you do this; you should consult others' excellent resources elsewhere, such as:</p>
+    <ul>
+      <li>The SCA's collection of name articles at <a href="https://heraldry.sca.org/names/resources/">https://heraldry.sca.org/names/resources/</a></li>
+      <li>The Dictionary of Medieval Names from European Sources (DMNES) <a href="https://dmnes.org/names">https://dmnes.org/names</a></li>
+      <li>The College of St Gabriel <a href="https://s-gabriel.org/names/index.shtml">https://s-gabriel.org/names/index.shtml</a></li>
+    </ul>
+  </section>
+
+  <!-- The name, as documented in the Name Form Tool (name/). -->
+  <section id="nameSection" data-for="name" aria-live="polite" hidden></section>
+
+  <section data-for="armory" hidden>
+    <p>Next you will select a device: go to Shieldpainter <a href="https://shieldpainter.forannan.com/preview/apps/search/">https://shieldpainter.forannan.com/apps/search/</a> and design something you're happy with. Make sure to do a conflict-check. The purple "search O&amp;A" button will fill out a Complex Search Form; if you are not a herald, it will probably be helpful if you hit that button and send the URL to your herald. Once you are happy with a conflict-free design, hit "Save &amp; add name form". That will bring you back here to enter your details.</p>
+    <p>Once you enter all your details here, both the name form and the device form will be automatically filled out.</p>
+  </section>
+
+  <!-- The design brought back from Shieldpainter. -->
+  <section id="designSection" data-for="armory" aria-live="polite" hidden></section>
+
+  <!-- The device form's own questions. The questions are the maintainer's
+       (30 November 2026); the answers about returned and changed devices are
+       the Name Form Filler's, about a device, and are separate from the
+       name's own. "Is this..." is not asked of someone submitting a new
+       primary name: a device needs a name, so it must be new too. -->
+  <section id="deviceSection" data-for="armory" hidden>
+    <div id="deviceActionWrap">
+      <p>Is this</p>
+      <label class="choice"><input type="radio" name="deviceAction" value="New"> your first time submitting a device</label>
+      <label class="choice"><input type="radio" name="deviceAction" value="Resubmission"> a resubmission (your device was returned, you have fixed the issue and you want to try again)</label>
+      <div class="sub" data-action="Resubmission" hidden>
+        <label class="choice"><input type="radio" name="deviceReturned" value="Kingdom"> My kingdom returned my device</label>
+        <label class="choice"><input type="radio" name="deviceReturned" value="Laurel"> My kingdom passed my device, but Laurel (the Society level decisionmaker) returned it</label>
+        <p>If you're not sure whether your device was returned at Kingdom level or Laurel level, consider the timeline; Kingdom would have returned your device a month or two after you submitted it, whereas Laurel would have returned your device six months to a year later. If your device was returned on an LOAR, it was returned by Laurel.</p>
+      </div>
+      <label class="choice"><input type="radio" name="deviceAction" value="Change"> a change of your already-registered device</label>
+      <div class="sub" data-action="Change" hidden>
+        <label class="choice"><input type="radio" name="deviceChange" value="Release"> I don't want my former device anymore - someone else can have it.</label>
+        <label class="choice"><input type="radio" name="deviceChange" value="Retain"> I want to keep my old device on record as a badge.</label>
+      </div>
+      <label class="choice"><input type="radio" name="deviceAction" value="Appeal"> an appeal (your device was returned, you don't agree with the reason, and you have additional evidence for why it should be accepted)</label>
+      <label class="choice"><input type="radio" name="deviceAction" value="Other"> other (please specify)</label>
+      <div class="sub field" data-action="Other" hidden>
+        <input type="text" id="deviceOther" aria-label="other (please specify)">
+      </div>
+    </div>
+    <div class="field">
+      <label for="deviceEligible">Some types of devices have eligibility requirements - eg. only Dukes have strawberry leaves, you can only register a charged canton with an Augmentation of Arms, and only branches can register laurel wreaths. If you are not using restricted charges, you can leave this field blank. If you are, please give the Kingdom and the date you were awarded the relevant eligibility criteria</label>
+      <input type="text" id="deviceEligible">
+    </div>
+    <div class="field">
+      <label for="deviceNotes">Do you want to include any additional documentation? (Note: This is usually not required unless you are doing an IAP.)</label>
+      <textarea id="deviceNotes" rows="4" maxlength="4000"></textarea>
+    </div>
+  </section>
+
+  <!-- The submitter's details, asked once and put on every form, then the
+       kingdom and the download. The words are the Name Form Filler's
+       "Personal information" and "Consulting Herald" sections. -->
+  <section id="detailsSection" hidden>
+    <h2>Personal information</h2>
+    <div class="field">
+      <label for="kingdom">Your kingdom:</label><!-- DRAFT --><br>
+      <select id="kingdom"><option value="">(choose your kingdom)</option><!-- DRAFT --></select>
+      <span id="instructions"></span>
+    </div>
+    <div class="field" id="societyNameWrap" hidden>
+      <label for="societyName">Your primary SCA name</label>
+      <input type="text" id="societyName">
+      <p>If you don't have an SCA name yet, put the name you are submitting as your "SCA Name".</p>
+    </div>
+    <div class="field">
+      <label for="modernName">Modern (legal / mundane) name</label>
+      <input type="text" id="modernName">
+    </div>
+    <div class="field">
+      <label for="address1">Address</label>
+      <input type="text" id="address1" placeholder="Street address">
+    </div>
+    <div class="field">
+      <label for="address2">Address <span class="opt">(line 2)</span></label>
+      <input type="text" id="address2" placeholder="City, State, ZIP code">
+    </div>
+    <div class="field">
+      <label for="phone">Your phone number</label>
+      <input type="tel" id="phone">
+      <p>We ask for your contact details because (among other reasons) when you register a name, that means that nobody in the future can register a very similar name without your permission. People might want to send you a text or email to ask if it's OK to register a similar name to the one you've taken. If you don't want this to happen, you can issue a blanket permission to conflict so that people don't need to ask you.</p>
+    </div>
+    <div class="field">
+      <label for="email">E-mail Address</label>
+      <input type="email" id="email">
+    </div>
+    <div class="field">
+      <label for="branchText">Your local group</label>
+      <!-- Atlantia's groups as a list (the Name Form Filler's, transcribed from
+           https://atlantia.sca.org/newcomers/local-groups/; it could get out of
+           date); for any other kingdom, a box to type the group into. -->
+      <div id="atlantiaBranch" hidden>
+        <select id="branchSelect">
+          <option value="">— select your group —</option>
+          <option value="__other__">Other / not listed — let me type it in</option>
+          <option value="Canton of Aire Faucon">Canton of Aire Faucon</option>
+          <option value="Canton of Attilium">Canton of Attilium</option>
+          <option value="Barony of Black Diamond">Barony of Black Diamond</option>
+          <option value="Shire of Border Vale Keep">Shire of Border Vale Keep</option>
+          <option value="Barony of Bright Hills">Barony of Bright Hills</option>
+          <option value="Canton of Brockore Abbey">Canton of Brockore Abbey</option>
+          <option value="Canton of Buckston-on-Eno">Canton of Buckston-on-Eno</option>
+          <option value="Barony of Caer Mear">Barony of Caer Mear</option>
+          <option value="Canton of Charlesbury Crossing">Canton of Charlesbury Crossing</option>
+          <option value="Canton of Cydllan Downs">Canton of Cydllan Downs</option>
+          <option value="Barony of Dun Carraig">Barony of Dun Carraig</option>
+          <option value="Canton of Elvegast">Canton of Elvegast</option>
+          <option value="Canton of Falconcree">Canton of Falconcree</option>
+          <option value="Barony of Hawkwood">Barony of Hawkwood</option>
+          <option value="Barony of Hidden Mountain">Barony of Hidden Mountain</option>
+          <option value="Barony of Highland Foorde">Barony of Highland Foorde</option>
+          <option value="Shire of Isenfir">Shire of Isenfir</option>
+          <option value="Canton of Kapellenberg">Canton of Kapellenberg</option>
+          <option value="Barony of Lochmere">Barony of Lochmere</option>
+          <option value="Barony of Marinus">Barony of Marinus</option>
+          <option value="Canton of Middlegate">Canton of Middlegate</option>
+          <option value="Canton of Misty Marsh by the Sea">Canton of Misty Marsh by the Sea</option>
+          <option value="Canton of Moorhaven">Canton of Moorhaven</option>
+          <option value="Canton of Nimenefeld">Canton of Nimenefeld</option>
+          <option value="Barony of Nottinghill Coill">Barony of Nottinghill Coill</option>
+          <option value="Barony of Ponte Alto">Barony of Ponte Alto</option>
+          <option value="Barony of Raven's Cove">Barony of Raven's Cove</option>
+          <option value="Canton of Ritterwald">Canton of Ritterwald</option>
+          <option value="Shire of Roxbury Mill">Shire of Roxbury Mill</option>
+          <option value="Barony of Sacred Stone">Barony of Sacred Stone</option>
+          <option value="Canton of Saint Georges">Canton of Saint Georges</option>
+          <option value="Canton of Salesberie Glen">Canton of Salesberie Glen</option>
+          <option value="Shire of Seareach">Shire of Seareach</option>
+          <option value="Canton of Seven Hills">Canton of Seven Hills</option>
+          <option value="Shire of Spiaggia Levantina">Shire of Spiaggia Levantina</option>
+          <option value="Barony of Stierbach">Barony of Stierbach</option>
+          <option value="Canton of Stormwall">Canton of Stormwall</option>
+          <option value="Barony of Storvik">Barony of Storvik</option>
+          <option value="Canton of Sudentorre">Canton of Sudentorre</option>
+          <option value="Canton of Tear-Sea's Shore">Canton of Tear-Sea's Shore</option>
+          <option value="Barony of Tir-y-Don">Barony of Tir-y-Don</option>
+          <option value="Shire of Ursus Bay">Shire of Ursus Bay</option>
+          <option value="Barony of Windmasters' Hill">Barony of Windmasters' Hill</option>
+        </select>
+        <div id="branchOtherWrap" hidden>
+          <input type="text" id="branchNameOther" placeholder="Barony/Shire/Canton of...">
+        </div>
+        <p>If you're not sure which local group you live in, check the <a href="https://atlantia.sca.org/newcomers/local-groups/" target="_blank" rel="noopener">list of local groups</a> or use the <a href="https://branch.atlantia.sca.org/index.php" target="_blank" rel="noopener">zip code lookup tool</a>.</p>
+      </div>
+      <input type="text" id="branchText" placeholder="Barony/Shire/Canton of...">
+    </div>
+    <div class="field">
+      <label for="dateSubmitted">Date Submitted</label>
+      <input type="text" id="dateSubmitted" placeholder="MM/DD/YYYY">
+    </div>
+
+    <p><button id="makeForm" type="button">Download forms</button><!-- DRAFT --></p>
+    <p class="note" id="formNote" role="status" hidden></p>
+  </section>
+</main>
+
+<script type="module">
+// ---------------------------------------------------------------------------
+// How this page works (see ROADMAP.md beside it for what is still to come):
+//
+//  * "What would you like to submit?" (name, armory or both) decides which
+//    sections show and which forms "Download forms" makes. It is kept in this
+//    browser, as is everything else on the page.
+//  * The name is documented in the Name Form Tool (name/, on this same site),
+//    which keeps its answers in this browser as they are typed. This page reads
+//    them from there.
+//  * Shieldpainter's "Save & add name form" button opens this page with the
+//    design in the link: #design=<the design as text>. The design is the same
+//    description of a shield that Shieldpainter draws from (its core/shield.js).
+//    The page keeps it in this browser too, so a reload does not lose it.
+//  * Everything heraldic comes from Shieldpainter itself: this page loads its
+//    code from shieldpainter.forannan.com to draw the design, write the blazon,
+//    list the kingdoms and fill in the kingdom's device form. So there is one
+//    copy of all that, and Shieldpainter's fixes and new kingdoms reach this
+//    page by themselves.
+//    (For testing against a local Shieldpainter: ?shieldpainter=http://localhost:8768/)
+//  * The submitter's details are asked once, at the end, and put on every form
+//    (namefill.js: fillDetails).
+// ---------------------------------------------------------------------------
+import { nameFormDoc, fillDetails, drawFields, fileNamePart, tidyForm } from './namefill.js?v=2';   // (change the number whenever namefill.js changes: browsers keep the old file for a while)
+
+// ALL THE WORDS this page adds live here (the maintainer writes them):
+// lines marked DRAFT are placeholders to rewrite.
+const TEXT = {
+  designHeading: 'Your device',                                                    // DRAFT
+  noDesign: 'No design yet. Design one in Shieldpainter, then press "Save & add name form" there to bring it here.', // DRAFT
+  badDesign: 'The design in this link could not be read. Please go back to Shieldpainter and press "Save & add name form" again.', // DRAFT
+  loading: 'Loading your design…',                                                 // DRAFT
+  instructions: 'Instructions for submissions',
+  making: 'Making the form…',                                                      // DRAFT
+  failed: 'Sorry, the form could not be made.',                                    // DRAFT
+  noShieldpainter: 'Shieldpainter could not be reached, so your design cannot be shown. Please try again later.', // DRAFT
+  nameHeading: 'Your name',
+  noName: 'Name paperwork missing',
+  documentName: 'Fill out name-specific paperwork',
+  changeName: 'Change name paperwork',
+};
+const NAME_FORM_TOOL = 'name/';
+const NAME_STORE = 'submissionsName';   // kept by the Name Form Tool (name/index.html)
+const STORE = 'submissionsDesign', KINGDOM_STORE = 'submissionsKingdom';
+const WHAT_STORE = 'submissionsWhat', DETAILS_STORE = 'submissionsDetails', DEVICE_STORE = 'submissionsDevice';
+
+const params = new URLSearchParams(location.search);
+const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/preview/').replace(/\/?$/, '/');
+const core = file => import(SHIELDPAINTER + 'core/' + file);
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';  // (as Shieldpainter's forms.js)
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* private window: not kept */ } };
+const recall = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+
+// --- What is being submitted ------------------------------------------------
+const what = () => document.querySelector('input[name="what"]:checked')?.value || '';
+const wantsName = () => what() === 'name' || what() === 'both';
+const wantsArmory = () => what() === 'armory' || what() === 'both';
+function showWhat() {
+  document.querySelectorAll('[data-for="name"]').forEach(el => { el.hidden = !wantsName(); });
+  document.querySelectorAll('[data-for="armory"]').forEach(el => { el.hidden = !wantsArmory(); });
+  $('detailsSection').hidden = !what();
+  showSocietyName();
+  showDeviceQuestions();
+  updateButton();
+}
+
+// --- The name ---------------------------------------------------------------
+// The name as the Name Form Tool keeps it, or null.
+function nameAnswers() {
+  try {
+    const answers = JSON.parse(recall(NAME_STORE));
+    return answers && answers.v === 1 ? answers : null;
+  } catch (e) { return null; }
+}
+
+function showName() {
+  const answers = nameAnswers();
+  $('nameSection').innerHTML = `<h2>${esc(TEXT.nameHeading)}</h2>` + (answers && answers.name
+    ? `<p class="blazon">${esc(answers.name)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.changeName)}</a></p>`
+    : `<p class="muted">${esc(TEXT.noName)}</p><p><a href="${NAME_FORM_TOOL}">${esc(TEXT.documentName)}</a></p>`);
+  showSocietyName();
+  showDeviceQuestions();
+}
+// (Up to date when the Name Form Tool is changed in another tab, too.)
+window.addEventListener('storage', e => { if (e.key === NAME_STORE || e.key === null) showName(); });
+// (...and when the browser's Back button brings this page back as it was left.)
+window.addEventListener('pageshow', e => { if (e.persisted) showName(); });
+
+// --- The design -------------------------------------------------------------
+// The design: from the link if there is one (then kept), else as kept before.
+// It travels as base64url-encoded JSON: { v: 1, field, groups, palette }
+// (palette: the id of the colour scheme chosen on Shieldpainter; optional).
+function designText() {
+  const m = location.hash.match(/(?:^#|&)design=([^&]+)/);
+  if (m) { remember(STORE, m[1]); return m[1]; }
+  return recall(STORE);
+}
+function decode(text) {
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
+  const json = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+  const design = JSON.parse(json);
+  if (!design || design.v !== 1 || !('field' in design) || !Array.isArray(design.groups)) throw new Error('not a design');
+  return design;
+}
+
+// The design, once drawn: what "Download forms" needs to put it on the device form.
+let ready = null;   // { design, words, shieldPNG, FORM_PICTURE, makeForm }
+
+async function showDesign() {
+  const section = $('designSection');
+  const text = designText();
+  if (!text) { section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.noDesign)}</p>`; return; }
+  let design;
+  try { design = decode(text); } catch (e) {
+    section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.badDesign)}</p>`; return;
+  }
+  section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.loading)}</p>`;
+  let loadLibrary, loadPicture, shieldSVG, blazon, makeForm, FORM_PICTURE, shieldPNG, usePalette, DEFAULT_PALETTE;
+  try {
+    [{ loadLibrary, loadPicture }, { shieldSVG }, { blazon }, { makeForm, FORM_PICTURE }, { shieldPNG }, { usePalette, DEFAULT_PALETTE }] =
+      await Promise.all(['art.js', 'draw.js', 'shield.js', 'forms.js', 'export.js', 'palettes.js'].map(core));
+    // The colours the design was made in on Shieldpainter (or Shieldpainter's
+    // default palette, for a link from before palettes were passed along).
+    usePalette(design.palette || DEFAULT_PALETTE);
+    await loadLibrary();
+    // The charge pictures this design uses. Shieldpainter loads only its own
+    // few pictures at the start, and each of the 2,000 from Traceable Heraldic
+    // Art when it is wanted; a picture not loaded is drawn as a blob. Each
+    // charge names its picture as `art` (also charges lying on other charges).
+    const pictures = new Set();
+    const collect = x => {
+      if (Array.isArray(x)) x.forEach(collect);
+      else if (x && typeof x === 'object') {
+        if (typeof x.art === 'string' && x.art) pictures.add(x.art);
+        Object.values(x).forEach(collect);
+      }
+    };
+    collect(design.groups);
+    await Promise.all([...pictures].map(file => loadPicture(file).catch(() => null)));
+  } catch (err) {
+    console.error(err);
+    section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2><p class="muted">${esc(TEXT.noShieldpainter)}</p>`;
+    return;
+  }
+  const words = blazon(design.field, design.groups);
+  section.innerHTML = `<h2>${esc(TEXT.designHeading)}</h2>
+    <div class="design">
+      <div class="shield">${shieldSVG(design.field, { charges: design.groups, title: words })}</div>
+      <div class="details"><p class="blazon">${esc(words)}</p></div>
+    </div>`;
+  ready = { design, words, shieldPNG, FORM_PICTURE, makeForm };
+  updateButton();
+}
+
+// --- The submitter's details ------------------------------------------------
+const DETAIL_BOXES = ['societyName', 'modernName', 'address1', 'address2', 'phone', 'email',
+  'branchSelect', 'branchNameOther', 'branchText', 'dateSubmitted', 'consultingHerald', 'heraldContact'];
+let KINGDOMS = [];
+const pick = () => KINGDOMS.find(k => k.id === $('kingdom').value) || null;
+
+// "Your primary SCA name" is asked only when it is not the name being submitted:
+// for armory alone, or for an alternate, household or other name.
+const askSocietyName = () => !(wantsName() && nameAnswers()?.nameType === 'Primary');
+function showSocietyName() { $('societyNameWrap').hidden = !askSocietyName(); }
+
+// Atlantia's local groups are a list; any other kingdom's, a box to type in.
+const isAtlantia = () => $('kingdom').value === 'atlantia';
+function showBranch() {
+  $('atlantiaBranch').hidden = !isAtlantia();
+  $('branchText').hidden = isAtlantia();
+  $('branchOtherWrap').hidden = $('branchSelect').value !== '__other__';
+}
+function branch() {
+  if (!isAtlantia()) return $('branchText').value.trim();
+  const v = $('branchSelect').value;
+  return v === '__other__' ? $('branchNameOther').value.trim() : v;
+}
+
+function details() {
+  const v = id => $(id).value.trim();
+  return {
+    societyName: askSocietyName() ? v('societyName') : (nameAnswers()?.name || ''),
+    modernName: v('modernName'), address1: v('address1'), address2: v('address2'),
+    phone: v('phone'), email: v('email'), branch: branch(), date: v('dateSubmitted'),
+    herald: v('consultingHerald'), heraldContact: v('heraldContact'),
+  };
+}
+
+function keepDetails() {
+  const kept = {};
+  DETAIL_BOXES.forEach(id => { if ($(id).value) kept[id] = $(id).value; });
+  remember(DETAILS_STORE, JSON.stringify(kept));
+}
+function restoreDetails() {
+  let kept = null;
+  try { kept = JSON.parse(recall(DETAILS_STORE)); } catch (e) { /* none */ }
+  if (kept) DETAIL_BOXES.forEach(id => { if (kept[id] !== undefined) $(id).value = kept[id]; });
+  // Default "Date Submitted" to today, formatted MM/DD/YYYY (as the Name Form Filler does).
+  if (!$('dateSubmitted').value) {
+    const today = new Date();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    $('dateSubmitted').value = `${mm}/${dd}/${today.getFullYear()}`;
+  }
+}
+
+// --- The device form's own questions ----------------------------------------
+// The name and the device are asked about separately and answered separately:
+// the name may be an appeal and the device a resubmission. The one exception
+// (the maintainer, 30 November 2026): a NEW PRIMARY name makes the device new
+// too (the SCA does not register a device to someone with no name), so it is
+// not asked.
+const firstEver = () => { const name = wantsName() ? nameAnswers() : null; return !!name && name.nameType === 'Primary' && name.actionType === 'New'; };
+const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+function showDeviceQuestions() {
+  $('deviceActionWrap').hidden = firstEver();
+  document.querySelectorAll('#deviceActionWrap [data-action]').forEach(el => { el.hidden = el.dataset.action !== picked('deviceAction'); });
+}
+// What is said about the device, only what applies to the action chosen.
+function deviceAnswers() {
+  const action = firstEver() ? 'New' : picked('deviceAction');
+  return {
+    action,
+    returned: action === 'Resubmission' ? picked('deviceReturned') : '',
+    change: action === 'Change' ? picked('deviceChange') : '',
+    other: action === 'Other' ? $('deviceOther').value.trim() : '',
+    eligible: $('deviceEligible').value.trim(),
+    notes: $('deviceNotes').value.trim(),
+  };
+}
+const DEVICE_RADIOS = ['deviceAction', 'deviceReturned', 'deviceChange'], DEVICE_BOXES = ['deviceOther', 'deviceEligible', 'deviceNotes'];
+function keepDevice() {
+  const kept = {};
+  DEVICE_RADIOS.forEach(name => { if (picked(name)) kept[name] = picked(name); });
+  DEVICE_BOXES.forEach(id => { if ($(id).value) kept[id] = $(id).value; });
+  remember(DEVICE_STORE, JSON.stringify(kept));
+}
+function restoreDevice() {
+  let kept = null;
+  try { kept = JSON.parse(recall(DEVICE_STORE)); } catch (e) { /* none */ }
+  if (!kept) return;
+  DEVICE_RADIOS.forEach(name => document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = r.value === kept[name]; }));
+  DEVICE_BOXES.forEach(id => { if (kept[id]) $(id).value = kept[id]; });
+}
+// Those answers on the device form (both copies). Gives back the boxes filled in.
+function fillDevice(doc, answers) {
+  const form = doc.getForm(), filled = [];
+  for (const suffix of ['', ' (outline copy)']) {
+    const choose = (name, value) => {
+      if (!value) return;
+      try { form.getRadioGroup(name + suffix).select(value); } catch (e) { console.warn('not on this form:', name, value); }
+    };
+    const write = (name, value) => {
+      if (!value) return;
+      let box;
+      try { box = form.getTextField(name + suffix); } catch (e) { console.warn('not on this form:', name); return; }
+      if (name === 'Additional Documentation') box.acroField.setDefaultAppearance('/Helv 10 Tf 0 g');
+      box.setText(value);
+      filled.push(box);
+    };
+    if (['New', 'Resubmission', 'Appeal'].includes(answers.action)) choose('Action Type', answers.action);
+    else choose('Action Type 2', answers.action);       // Change or Other
+    choose('Resubmission', answers.returned);
+    choose('Change if registered', answers.change);
+    write('Action-Other-Specify', answers.other);
+    write('Kingdom and date of eligibility for that charge', answers.eligible);
+    write('Additional Documentation', answers.notes);
+  }
+  return filled;
+}
+
+function updateButton() {
+  $('makeForm').disabled = !pick() || !what() || (wantsArmory() && !ready);
+}
+function kingdomChanged() {
+  const k = pick();
+  $('instructions').innerHTML = k ? `<a href="${esc(k.instructions)}" target="_blank" rel="noopener">${esc(TEXT.instructions)}</a>` : '';
+  if (k) remember(KINGDOM_STORE, k.id);
+  showBranch();
+  updateButton();
+}
+
+// --- The forms --------------------------------------------------------------
+function pdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = PDF_LIB; s.onload = () => resolve(window.PDFLib); s.onerror = () => reject(new Error('could not load pdf-lib'));
+    document.head.append(s);
+  });
+}
+
+// The fields of `pages` (copied in from another PDF) must be listed in `doc`'s
+// form, or PDF readers ignore them.
+function listFields(L, doc, pages) {
+  const fields = doc.getForm().acroForm.dict.lookup(L.PDFName.of('Fields'));
+  const seen = new Set();
+  for (const page of pages) {
+    const annots = page.node.Annots();
+    if (!annots || !fields) continue;
+    for (let i = 0; i < annots.size(); i++) {
+      let ref = annots.get(i), dict = doc.context.lookup(ref);
+      while (dict && dict.get(L.PDFName.of('Parent'))) { ref = dict.get(L.PDFName.of('Parent')); dict = doc.context.lookup(ref); }
+      if (dict && dict.get(L.PDFName.of('T')) && !seen.has(ref.toString())) { seen.add(ref.toString()); fields.push(ref); }
+    }
+  }
+}
+
+// One PDF: the name form (if a name is being submitted), filled in with the
+// name and the details, then the device form (if armory is), with the design,
+// its blazon and the details. Both stay fillable.
+async function makeForms(kingdom) {
+  const L = await pdfLib();
+  const answers = wantsName() ? nameAnswers() : null;
+  const who = details();
+  let nameDoc = null, deviceDoc = null;
+
+  if (wantsName()) nameDoc = await nameFormDoc(SHIELDPAINTER, kingdom, answers, who);
+
+  if (wantsArmory()) {
+    const { design, words, shieldPNG, FORM_PICTURE, makeForm } = ready;
+    const [colour, outline] = await Promise.all([
+      shieldPNG(design.field, design.groups, FORM_PICTURE),
+      shieldPNG(design.field, design.groups, { ...FORM_PICTURE, outlines: true })]);
+    deviceDoc = await L.PDFDocument.load(await makeForm(kingdom, { colour, outline, blazon: words }));
+    // (on both copies: the outline copy's fields end in " (outline copy)")
+    const filled = fillDetails(deviceDoc, who, ['', ' (outline copy)']);
+    filled.push(...fillDevice(deviceDoc, deviceAnswers()));
+    // A primary name submitted alongside is the name this device goes with.
+    if (answers && answers.nameType === 'Primary') {
+      for (const suffix of ['', ' (outline copy)']) {
+        try { deviceDoc.getForm().getRadioGroup('Name Status' + suffix).select('submitted with this device'); }
+        catch (e) { /* not on this form */ }
+      }
+    }
+    // (Only the fields filled in here are redrawn: redrawing them all trips
+    // over the outline copy's fields, as Shieldpainter's forms.js found.)
+    await drawFields(deviceDoc, filled);
+  }
+
+  if (!deviceDoc) return nameDoc.save({ updateFieldAppearances: false });
+  if (!nameDoc) { tidyForm(deviceDoc); return deviceDoc.save({ updateFieldAppearances: false }); }
+  // Both forms use the same field names ("Society Name", "Action Type"...), so
+  // the name form's fields are renamed " (name form)": otherwise a PDF reader
+  // would treat the two forms' fields as one, and typing in one would fill in
+  // (or untick) the other.
+  for (const field of nameDoc.getForm().getFields()) {
+    field.acroField.dict.set(L.PDFName.of('T'), L.PDFHexString.fromText(field.getName() + ' (name form)'));
+  }
+  const pages = await deviceDoc.copyPages(nameDoc, nameDoc.getPageIndices());
+  pages.forEach((page, i) => deviceDoc.insertPage(i, page));
+  listFields(L, deviceDoc, pages);
+  tidyForm(deviceDoc, nameDoc);
+  return deviceDoc.save({ updateFieldAppearances: false });
+}
+
+// The download is named for whose forms these are, so the submissions herald can tell:
+// alys_smyth_name_form.pdf, alys_smyth_device_form.pdf or
+// alys_smyth_name_and_device_forms.pdf. The Society Name, else the name being submitted;
+// with neither yet, the device's first charge from its blazon (lion_device_form.pdf).
+function primaryCharge() {
+  if (!ready) return '';
+  // "Gules, on a chevron argent three mullets sable." -> "chevron": the words after the
+  // field, without the articles and numbers in front.
+  const words = ready.words.split(',').slice(1).join(',').trim().split(/\s+/);
+  const skip = /^(a|an|on|one|two|three|four|five|six|seven|eight|nine|ten|in)$/i;
+  return fileNamePart(words.find(w => !skip.test(w)) || '');
+}
+function downloadName() {
+  const kind = wantsName() && wantsArmory() ? 'name_and_device_forms' : wantsName() ? 'name_form' : 'device_form';
+  const who = fileNamePart(details().societyName) || fileNamePart(nameAnswers()?.name) || (wantsArmory() ? primaryCharge() : '');
+  return (who ? `${who}_` : '') + kind + '.pdf';
+}
+
+$('makeForm').addEventListener('click', async () => {
+  const k = pick();
+  if (!k) return;
+  const note = $('formNote');
+  note.textContent = TEXT.making; note.hidden = false;
+  try {
+    const bytes = await makeForms(k);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    link.download = downloadName();
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    note.hidden = true;
+  } catch (err) {
+    console.error(err);
+    note.textContent = TEXT.failed;
+  }
+});
+
+// --- Starting up ------------------------------------------------------------
+const keptWhat = recall(WHAT_STORE);
+document.querySelectorAll('input[name="what"]').forEach(r => {
+  r.checked = r.value === keptWhat;
+  r.addEventListener('change', () => { remember(WHAT_STORE, what()); showWhat(); });
+});
+restoreDetails();
+restoreDevice();
+for (const event of ['input', 'change']) $('deviceSection').addEventListener(event, () => { keepDevice(); showDeviceQuestions(); });
+for (const id of ['heraldSection', 'detailsSection']) {
+  $(id).addEventListener('input', keepDetails);
+  $(id).addEventListener('change', keepDetails);
+}
+$('branchSelect').addEventListener('change', showBranch);
+$('kingdom').addEventListener('change', kingdomChanged);
+
+showName();
+showWhat();
+showDesign();
+try {
+  ({ KINGDOMS } = await core('forms.js'));
+  const saved = recall(KINGDOM_STORE);
+  KINGDOMS.forEach(k => $('kingdom').add(new Option(k.name, k.id, false, k.id === saved)));
+} catch (err) { console.error(err); }
+kingdomChanged();
+</script>
+</body>
+</html>
