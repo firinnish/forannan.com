@@ -48,8 +48,8 @@
 
   <!-- The maintainer's text (November 2026), as written. -->
   <section>
-    <p>I created these tools to take headaches out of the submissions process. They will help you find the right links, create your device image, document your name, create a correctly-filled out PDF, and figure out where to send it.</p>
-    <p>You can use either <a href="https://shieldpainter.forannan.com/apps/search/">Shieldpainter</a> or the <a href="https://formfiller.forannan.com/">Name Form Filler</a> as standalone tools, or use this page for a walkthrough of the entire process.</p>
+    <p>I created these tools to take headaches out of the submissions process. They will help you find the right links, create your device image, do a Complex Search for conflicting heraldry, document your name, create a correctly-filled out PDF, and figure out where to send it. They cannot yet conflict-check for you, help you pick a name, or ensure your submission is compliant with SCA rules.</p>
+    <p>You can use <a href="https://shieldpainter.forannan.com/apps/search/">Shieldpainter</a> (and, if you're Atlantian, the <a href="https://formfiller.forannan.com/">Name Form Filler</a>) as standalone tools, or use this page for a walkthrough of the entire process.</p>
   </section>
 
   <!-- First, so that needing a herald is no surprise at the end (from a
@@ -100,9 +100,9 @@
 
   <!-- The device form's own questions. The questions are the maintainer's
        (30 November 2026); the answers about returned and changed devices are
-       the Name Form Filler's, about a device. "Is this..." is not asked of
-       someone submitting their first and only name: a device needs a name, so
-       it must be their first device too. -->
+       the Name Form Filler's, about a device, and are separate from the
+       name's own. "Is this..." is not asked of someone submitting a new
+       primary name: a device needs a name, so it must be new too. -->
   <section id="deviceSection" data-for="armory" hidden>
     <div id="deviceActionWrap">
       <p>Is this</p>
@@ -450,9 +450,12 @@ function restoreDetails() {
 }
 
 // --- The device form's own questions ----------------------------------------
-// A first and only name: the device is then the first as well (the SCA does
-// not register a device to someone with no name), so it is not asked.
-const firstEver = () => wantsName() && !!nameAnswers()?.firstName;
+// The name and the device are asked about separately and answered separately:
+// the name may be an appeal and the device a resubmission. The one exception
+// (the maintainer, 30 November 2026): a NEW PRIMARY name makes the device new
+// too (the SCA does not register a device to someone with no name), so it is
+// not asked.
+const firstEver = () => { const name = wantsName() ? nameAnswers() : null; return !!name && name.nameType === 'Primary' && name.actionType === 'New'; };
 const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
 function showDeviceQuestions() {
   $('deviceActionWrap').hidden = firstEver();

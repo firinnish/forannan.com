@@ -105,8 +105,9 @@ once, and get the forms filled in for their kingdom.
   it is not fillable, and nothing typed there reaches the walkthrough.)
 
 - The device form's own questions (action type, eligibility for restricted
-  charges, additional documentation), kept in `submissionsDevice`. The action
-  type is not asked of someone submitting their first and only name.
+  charges, additional documentation), kept in `submissionsDevice`. They are
+  separate from the name's own answers; only a new primary name makes the
+  device new without asking.
 
 ## Next
 
