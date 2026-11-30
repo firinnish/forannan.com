@@ -50,6 +50,23 @@
     <p>You can use either <a href="https://shieldpainter.forannan.com/apps/search/">Shieldpainter</a> or the <a href="https://formfiller.forannan.com/">Name Form Filler</a> as standalone tools, or use this page for a walkthrough of the entire process.</p>
   </section>
 
+  <!-- First, so that needing a herald is no surprise at the end (from a
+       user's feedback). The note is the maintainer's. -->
+  <section id="heraldSection">
+    <h2>Consulting Herald</h2>
+    <p>In some kingdoms, you are required to have a warranted consulting herald for a submission. These tools can help you do a lot of the process yourself, but you will very likely still need a herald to do a conflict check. In most cases, you can either ask for help online (try an SCA-related discord server or the SCA Unofficial Heraldic Consultation Facebook group) or your local Baronial herald will be happy to help. The form also asks for a consulting herald's name so that they can assist in contacting you if there are any issues during the submission process. If you do not yet have a consulting herald, I do not recommend filling out the paperwork yet, but you can still use Shieldpainter to get some ideas to bring to your herald for discussion.</p>
+    <div class="field">
+      <label for="consultingHerald">Herald's SCA name</label>
+      <input type="text" id="consultingHerald">
+      <p>This is the name of a <b>warranted</b> herald who is helping you with your submission. You can leave this blank if you're not sure yet, and let them fill in their own name once you find a herald.</p>
+    </div>
+    <div class="field">
+      <label for="heraldContact">Herald's E-mail/Phone</label>
+      <input type="text" id="heraldContact">
+      <p>If you're not sure the best way to contact your herald, leave this blank and let them fill it in.</p>
+    </div>
+  </section>
+
   <!-- What is being submitted: the rest of the page follows the answer. -->
   <section id="whatSection">
     <h2>What would you like to submit?</h2>
@@ -179,18 +196,6 @@
       <input type="text" id="dateSubmitted" placeholder="MM/DD/YYYY">
     </div>
 
-    <h2>Consulting Herald</h2>
-    <div class="field">
-      <label for="consultingHerald">Herald's SCA name</label>
-      <input type="text" id="consultingHerald">
-      <p>This is the name of a <b>warranted</b> herald who is helping you with your submission. You can leave this blank if you're not sure yet, and let them fill in their own name once you find a herald.</p>
-    </div>
-    <div class="field">
-      <label for="heraldContact">Herald's E-mail/Phone</label>
-      <input type="text" id="heraldContact">
-      <p>If you're not sure the best way to contact your herald, leave this blank and let them fill it in.</p>
-    </div>
-
     <p><button id="makeForm" type="button">Download forms</button><!-- DRAFT --></p>
     <p class="note" id="formNote" role="status" hidden></p>
   </section>
@@ -219,7 +224,7 @@
 //  * The submitter's details are asked once, at the end, and put on every form
 //    (namefill.js: fillDetails).
 // ---------------------------------------------------------------------------
-import { nameFormDoc, fillDetails, drawFields, fileNamePart } from './namefill.js';
+import { nameFormDoc, fillDetails, drawFields, fileNamePart, tidyForm } from './namefill.js?v=2';   // (change the number whenever namefill.js changes: browsers keep the old file for a while)
 
 // ALL THE WORDS this page adds live here (the maintainer writes them):
 // lines marked DRAFT are placeholders to rewrite.
@@ -282,6 +287,8 @@ function showName() {
 }
 // (Up to date when the Name Form Tool is changed in another tab, too.)
 window.addEventListener('storage', e => { if (e.key === NAME_STORE || e.key === null) showName(); });
+// (...and when the browser's Back button brings this page back as it was left.)
+window.addEventListener('pageshow', e => { if (e.persisted) showName(); });
 
 // --- The design -------------------------------------------------------------
 // The design: from the link if there is one (then kept), else as kept before.
@@ -469,8 +476,8 @@ async function makeForms(kingdom) {
     await drawFields(deviceDoc, filled);
   }
 
-  if (!deviceDoc) return nameDoc.save();
-  if (!nameDoc) return deviceDoc.save({ updateFieldAppearances: false });
+  if (!deviceDoc) return nameDoc.save({ updateFieldAppearances: false });
+  if (!nameDoc) { tidyForm(deviceDoc); return deviceDoc.save({ updateFieldAppearances: false }); }
   // Both forms use the same field names ("Society Name", "Action Type"...), so
   // the name form's fields are renamed " (name form)": otherwise a PDF reader
   // would treat the two forms' fields as one, and typing in one would fill in
@@ -481,6 +488,7 @@ async function makeForms(kingdom) {
   const pages = await deviceDoc.copyPages(nameDoc, nameDoc.getPageIndices());
   pages.forEach((page, i) => deviceDoc.insertPage(i, page));
   listFields(L, deviceDoc, pages);
+  tidyForm(deviceDoc, nameDoc);
   return deviceDoc.save({ updateFieldAppearances: false });
 }
 
@@ -528,8 +536,10 @@ document.querySelectorAll('input[name="what"]').forEach(r => {
   r.addEventListener('change', () => { remember(WHAT_STORE, what()); showWhat(); });
 });
 restoreDetails();
-$('detailsSection').addEventListener('input', keepDetails);
-$('detailsSection').addEventListener('change', keepDetails);
+for (const id of ['heraldSection', 'detailsSection']) {
+  $(id).addEventListener('input', keepDetails);
+  $(id).addEventListener('change', keepDetails);
+}
 $('branchSelect').addEventListener('change', showBranch);
 $('kingdom').addEventListener('change', kingdomChanged);
 

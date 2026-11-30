@@ -789,6 +789,7 @@ async function tryAutofillSource(block) {
       ? 'Title/author suggested from this link — please double check they\'re right.'
       : 'Couldn\'t find a title/author on this page — please fill them in manually.';
     regenerateDocNotes();
+    if (filled) keepForm();
   } catch (e) {
     hint.textContent = "Couldn't auto-fetch this link (many sites block this) — please fill in title/author manually.";
   }
@@ -1721,7 +1722,7 @@ nameForm.addEventListener('change', keepForm);
      against a local Shieldpainter: ?shieldpainter=http://localhost:8768/ -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script type="module">
-import { nameFormDoc, fileNamePart } from '../namefill.js';
+import { nameFormDoc, fileNamePart } from '../namefill.js?v=2';   // (the same number as in ../index.html)
 
 const params = new URLSearchParams(location.search);
 const SHIELDPAINTER = (params.get('shieldpainter') || 'https://shieldpainter.forannan.com/').replace(/\/?$/, '/');

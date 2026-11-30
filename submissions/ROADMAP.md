@@ -96,6 +96,14 @@ once, and get the forms filled in for their kingdom.
   a warning for masculine and feminine elements in one name; a button back to
   the walkthrough.
 
+- The consulting herald is asked first, with the maintainer's note, so that
+  needing one is no surprise at the end (early users, November 2026).
+- The joined PDF is made sound (`tidyForm`): pdf-lib's copyPages left 73 of its
+  101 boxes naming a page that was not in the file, and Ansteorra's had no
+  fonts listed. Found looking into a user's unfillable, empty form; not proven
+  to be what that user met. (The Name Form Filler's own PDF is flattened, so
+  it is not fillable, and nothing typed there reaches the walkthrough.)
+
 ## Next
 
 1. **The device form's own questions** (action type, resubmission, change),

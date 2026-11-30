@@ -150,11 +150,44 @@ const cannotEncode = err => /cannot encode/i.test(err && err.message || '');
 export async function drawFields(doc, fields) {
   const form = doc.getForm();
   const draw = font => (fields ? fields.forEach(f => f.updateAppearances(font)) : form.updateFieldAppearances(font));
-  try { draw(fields ? await doc.embedFont(window.PDFLib.StandardFonts.Helvetica) : undefined); return; }
-  catch (err) { if (!cannotEncode(err)) throw err; }
-  const bytes = await loadUnicodeFont();
-  doc.registerFontkit(window.fontkit);
-  draw(await doc.embedFont(bytes, { subset: true }));
+  try { draw(fields ? await doc.embedFont(window.PDFLib.StandardFonts.Helvetica) : undefined); }
+  catch (err) {
+    if (!cannotEncode(err)) throw err;
+    const bytes = await loadUnicodeFont();
+    doc.registerFontkit(window.fontkit);
+    draw(await doc.embedFont(bytes, { subset: true }));
+  }
+  // Drawing names its font as the one for typing in too, but the form does not
+  // list it (and the Unicode one holds only the letters drawn): typing goes
+  // back to the form's own Helvetica, at the same size.
+  for (const f of fields || form.getFields()) {
+    if (!(f instanceof window.PDFLib.PDFTextField)) continue;
+    const size = /([\d.]+)\s+Tf/.exec(f.acroField.getDefaultAppearance() || '');
+    f.acroField.setDefaultAppearance(`/Helv ${size ? size[1] : 0} Tf 0 g`);
+  }
+}
+
+// Make a PDF put together from several forms (pdf-lib's copyPages) a sound one:
+//  * every box says which page it is on, and copyPages leaves the copied boxes
+//    naming a page that is not in the file (a PDF reader may then ignore them);
+//  * the form lists the fonts its boxes are typed in with (`from`: the form to
+//    take them from when this one has none, as Ansteorra's device form).
+export function tidyForm(doc, from) {
+  const L = window.PDFLib, name = L.PDFName.of;
+  for (const page of doc.getPages()) {
+    const annots = page.node.Annots();
+    for (let i = 0; annots && i < annots.size(); i++) {
+      const box = annots.lookup(i);
+      if (box instanceof L.PDFDict) box.set(name('P'), page.ref);
+    }
+  }
+  if (!from) return;
+  const form = doc.getForm().acroForm.dict, fromForm = from.getForm().acroForm.dict;
+  for (const key of ['DR', 'DA']) {
+    if (!form.get(name(key)) && fromForm.get(name(key))) {
+      form.set(name(key), L.PDFObjectCopier.for(from.context, doc.context).copy(fromForm.lookup(name(key))));
+    }
+  }
 }
 
 // The kingdom's name form (kept beside its device form in Shieldpainter's
